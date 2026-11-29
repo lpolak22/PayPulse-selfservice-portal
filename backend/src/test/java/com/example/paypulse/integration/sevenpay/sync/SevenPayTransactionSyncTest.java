@@ -71,6 +71,7 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
     private final FakeSevenPayClient client = new FakeSevenPayClient();
     private final List<SevenPayTransactionDetails> transactions = new ArrayList<>();
     private Organisation organisation;
+    private SevenPayTransactionSync transactionSync;
     private String softPosTid;
     private String saturnTid;
 
@@ -90,6 +91,7 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
                 "EUR", List.of()));
         client.transactionsByOib.put(merchantOib, transactions);
         importService().importAll();
+        transactionSync = transactionSync();
     }
 
     @Test
@@ -158,6 +160,40 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
     }
 
     @Test
+    void skippedTransactionIsNotFetchedAgainWhileItsDayIsInTheWindow() {
+        String id = add(sale(saturnTid));
+        sync();
+
+        SyncCounts counts = sync();
+
+        assertThat(counts.skipped(SyncSkipReason.UNKNOWN_TERMINAL)).isEqualTo(1);
+        assertThat(client.detailLookups).containsExactly(id);
+    }
+
+    @Test
+    void skippedTransactionIsForgottenOnceItsDayLeavesTheWindow() {
+        String id = add(sale(saturnTid));
+        sync();
+        sync(DAY.plusDays(1));
+
+        sync();
+
+        assertThat(client.detailLookups).containsExactly(id, id);
+    }
+
+    @Test
+    void transactionWithAnUnknownCardBrandIsFetchedAgainOnTheNextRun() {
+        String id = add(details(unique("TX"), softPosTid, "sale", "valid", "rupay"));
+        assertThat(sync().skipped(SyncSkipReason.UNKNOWN_CARD_BRAND)).isEqualTo(1);
+        transactions.set(0, details(id, softPosTid, "sale", "valid", "visa"));
+
+        SyncCounts counts = sync();
+
+        assertThat(counts.written(WriteOutcome.CREATED)).isEqualTo(1);
+        assertThat(stored(id)).isTrue();
+    }
+
+    @Test
     void unreachableSevenPayIsRecordedAsFailed() {
         client.failure = new SevenPayException("7Pay is unreachable", new IOException("timeout"));
 
@@ -183,8 +219,12 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
     }
 
     private SyncCounts sync() {
+        return sync(DAY);
+    }
+
+    private SyncCounts sync(LocalDate day) {
         SyncCounts counts = new SyncCounts();
-        transactionSync().sync(organisation, DAY, DAY, counts);
+        transactionSync.sync(organisation, day, day, counts);
         return counts;
     }
 
