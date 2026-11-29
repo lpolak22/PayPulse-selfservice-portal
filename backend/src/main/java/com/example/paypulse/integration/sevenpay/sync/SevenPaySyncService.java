@@ -97,9 +97,11 @@ public class SevenPaySyncService {
     }
 
     private LocalDate windowStart(LocalDate until) {
-        return syncRunRepository.findFirstByStatusInOrderByStartedAtDesc(List.of(SUCCESS, PARTIAL))
+        LocalDate oldest = until.minusDays(syncProperties.initialDays());
+        return syncRunRepository.findFirstByStatusInOrderByStartedAtDesc(List.of(SUCCESS))
                 .map(last -> LocalDate.ofInstant(last.getStartedAt(), ZAGREB).minusDays(syncProperties.overlapDays()))
-                .orElse(until.minusDays(syncProperties.initialDays()));
+                .filter(start -> start.isAfter(oldest))
+                .orElse(oldest);
     }
 
     private Organisation organisation() {

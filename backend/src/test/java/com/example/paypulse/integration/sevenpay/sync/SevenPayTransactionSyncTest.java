@@ -29,8 +29,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +45,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class SevenPayTransactionSyncTest extends ApiIntegrationTest {
 
+    private static final ZoneId ZAGREB = ZoneId.of("Europe/Zagreb");
     private static final LocalDate DAY = LocalDate.of(2026, 11, 16);
     private static final LocalDateTime AT = DAY.atTime(10, 15, 30);
 
@@ -162,6 +167,21 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
         assertThat(run.getErrorMessage()).contains("7Pay is unreachable");
     }
 
+    @Test
+    void partialRunDoesNotMoveTheWindowPastTheLastSuccessfulRun() {
+        jdbc.update("delete from sync_run");
+        Instant now = Instant.now();
+        syncRunAt("SUCCESS", now.minus(5, ChronoUnit.DAYS));
+        syncRunAt("PARTIAL", now.minus(1, ChronoUnit.HOURS));
+        String id = add(details(unique("TX"), softPosTid, "sale", "valid", "visa",
+                LocalDate.now(ZAGREB).minusDays(4).atTime(10, 15)));
+
+        SyncRun run = syncService().runOnce().orElseThrow();
+
+        assertThat(run.getStatus()).isEqualTo("SUCCESS");
+        assertThat(stored(id)).isTrue();
+    }
+
     private SyncCounts sync() {
         SyncCounts counts = new SyncCounts();
         transactionSync().sync(organisation, DAY, DAY, counts);
@@ -175,7 +195,7 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
 
     private SevenPaySyncService syncService() {
         return new SevenPaySyncService(importService(), transactionSync(), organisationRepository, syncRunRepository,
-                importProperties(), new SevenPaySyncProperties(true, 1, 1, null));
+                importProperties(), new SevenPaySyncProperties(true, 30, 1, null));
     }
 
     private SevenPayImportService importService() {
@@ -201,9 +221,19 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
 
     private static SevenPayTransactionDetails details(String id, String tid, String type, String validity,
                                                       String brand) {
+        return details(id, tid, type, validity, brand, AT);
+    }
+
+    private static SevenPayTransactionDetails details(String id, String tid, String type, String validity,
+                                                      String brand, LocalDateTime at) {
         return new SevenPayTransactionDetails(id, type, new BigDecimal("12.5"), "978", validity, "authorized", "00",
-                "071035", "03", tid, "SED000000003", AT, tid, "SED000000003", "478560******9947", brand,
+                "071035", "03", tid, "SED000000003", at, tid, "SED000000003", "478560******9947", brand,
                 "632016120310", null, "NO_RATES", null, null);
+    }
+
+    private void syncRunAt(String status, Instant startedAt) {
+        jdbc.update("insert into sync_run (started_at, finished_at, status) values (?, ?, ?)",
+                Timestamp.from(startedAt), Timestamp.from(startedAt.plus(1, ChronoUnit.MINUTES)), status);
     }
 
     private Map<String, Object> row(String sourceId) {
