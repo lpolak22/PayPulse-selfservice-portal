@@ -28,7 +28,7 @@ public class AuditLog {
     private Long actorUserId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 30)
     private AuditAction action;
 
     @Column(name = "entity_type", nullable = false, length = 30)
