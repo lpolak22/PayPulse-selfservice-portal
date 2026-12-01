@@ -29,6 +29,18 @@ class ReportFormatsTest {
     }
 
     @Test
+    fun aBrokenFormat_isSkippedAndTheOthersAreStillFound() {
+        val formats = ReportFormats.available(ServicesFileClassLoader("formats/with-broken-format"))
+
+        assertEquals(listOf("another", "fake"), formats.map { it.id })
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun twoFormatsWithTheSameId_areRejected() {
+        ReportFormats.available(ServicesFileClassLoader("formats/with-duplicate-id"))
+    }
+
+    @Test
     fun fakeFormat_exportsTheMerchantAndEveryTransaction() {
         val output = ByteArrayOutputStream()
         FakeReportFormat().export(SampleReport.weekly, output)
