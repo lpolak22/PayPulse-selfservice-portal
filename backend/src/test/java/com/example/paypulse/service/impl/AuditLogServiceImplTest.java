@@ -60,6 +60,19 @@ class AuditLogServiceImplTest {
         assertThat(entry.getIpAddress()).isNull();
     }
 
+    @Test
+    void passwordsTokensAndCardNumbersAreNotStored() {
+        when(ipAddressResolver.resolve()).thenReturn(Optional.empty());
+
+        service.record(AuditAction.PASSWORD_RESET, 7L,
+                Map.of("passwordHash", "$2a$10$old", "email", "ana@example.com"),
+                Map.of("password", "Secret123!", "resetToken", "abc", "cardNumber", "4111111111111111"));
+
+        AuditLog entry = savedEntry();
+        assertThat(entry.getOldValue()).isEqualTo("{\"email\":\"ana@example.com\"}");
+        assertThat(entry.getNewValue()).isEqualTo("{}");
+    }
+
     private AuditLog savedEntry() {
         ArgumentCaptor<AuditLog> captor = ArgumentCaptor.forClass(AuditLog.class);
         verify(auditLogRepository).save(captor.capture());

@@ -8,6 +8,7 @@ import com.example.paypulse.service.AuditLogService;
 import com.example.paypulse.web.ClientIpAddressResolver;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -49,6 +50,10 @@ public class AuditLogServiceImpl implements AuditLogService {
     }
 
     private String toJson(Object value) {
-        return value == null ? null : jsonMapper.writeValueAsString(value);
+        if (value == null) {
+            return null;
+        }
+        JsonNode tree = jsonMapper.valueToTree(value);
+        return jsonMapper.writeValueAsString(AuditValueSanitizer.sanitize(tree));
     }
 }
