@@ -23,7 +23,7 @@ android {
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.ui)
+    api(platform(libs.androidx.compose.bom))
+    api(libs.androidx.compose.ui)
     testImplementation(libs.junit)
 }
