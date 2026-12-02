@@ -1,0 +1,41 @@
+<resources>
+    <string name="reports_title">Izvještaji</string>
+
+    <string name="reports_new_title">Novi izvještaj</string>
+    <string name="reports_merchant_label">Trgovac</string>
+    <string name="reports_merchant_required">Odaberi trgovca za izvještaj.</string>
+    <string name="reports_merchants_loading">Učitavanje trgovaca…</string>
+    <string name="reports_merchants_empty">Nema dostupnih trgovaca</string>
+    <string name="reports_merchants_failed">Popis trgovaca nije učitan.</string>
+
+    <string name="reports_type_daily">Dnevni</string>
+    <string name="reports_type_weekly">Tjedni</string>
+    <string name="reports_type_monthly">Mjesečni</string>
+
+    <string name="reports_period_label">Razdoblje</string>
+    <string name="reports_period_range">%1$s – %2$s</string>
+    <string name="reports_period_pick">Odaberi razdoblje</string>
+    <string name="reports_period_picker_title">Odaberi dan u razdoblju</string>
+    <string name="reports_picker_confirm">Potvrdi</string>
+    <string name="reports_picker_cancel">Odustani</string>
+
+    <string name="reports_outlet_label">Prodajno mjesto</string>
+    <string name="reports_outlet_all">Sva prodajna mjesta</string>
+    <string name="reports_outlets_loading">Učitavanje prodajnih mjesta…</string>
+    <string name="reports_outlets_failed">Popis prodajnih mjesta nije učitan.</string>
+
+    <string name="reports_format_label">Format</string>
+    <string name="reports_generate">Generiraj izvještaj</string>
+    <string name="reports_generating">Generiranje izvještaja</string>
+    <string name="reports_no_data">Nema podataka za odabrane kriterije</string>
+    <string name="reports_error">Izvještaj nije generiran. Provjeri vezu i pokušaj ponovno.</string>
+    <string name="reports_retry">Pokušaj ponovno</string>
+
+    <string name="reports_generated_title">Generirani izvještaji</string>
+    <string name="reports_generated_empty_title">Još nema izvještaja</string>
+    <string name="reports_generated_empty_body">Ispuni obrazac i generiraj prvi izvještaj.</string>
+    <string name="reports_row_type_period">%1$s · %2$s</string>
+    <string name="reports_row_merchant_outlet">%1$s · %2$s</string>
+    <string name="reports_row_size">Veličina: %1$s</string>
+    <string name="reports_download">Preuzmi izvještaj: %1$s</string>
+</resources>

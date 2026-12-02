@@ -11,6 +11,12 @@ object CroatianDateFormat {
     private val hourMinute = DateTimeFormatter.ofPattern("H:mm", CroatianLocale)
     private val clockTime = DateTimeFormatter.ofPattern("HH:mm", CroatianLocale)
     private val dayMonthTime = DateTimeFormatter.ofPattern("d. M. HH:mm", CroatianLocale)
+    private val fullDate = DateTimeFormatter.ofPattern("dd.MM.yyyy.", CroatianLocale)
+    private val standaloneMonthYear = DateTimeFormatter.ofPattern("LLLL yyyy.", CroatianLocale)
+
+    fun date(date: LocalDate): String = fullDate.format(date)
+
+    fun monthYear(date: LocalDate): String = standaloneMonthYear.format(date).capitalized()
 
     fun weekdayShort(date: LocalDate): String = date.dayOfWeek.getDisplayName(TextStyle.SHORT, CroatianLocale).capitalized()
 
