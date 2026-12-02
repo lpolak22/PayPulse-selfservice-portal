@@ -1,5 +1,7 @@
-package com.example.paypulse.core.report.fake
+package com.example.paypulse.report.fake
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.paypulse.core.report.Report
@@ -13,7 +15,11 @@ class FakeReportFormat : ReportFormat {
     override val mimeType = "text/plain"
 
     @Composable
-    override fun Preview(report: Report, modifier: Modifier) = Unit
+    override fun Preview(report: Report, modifier: Modifier) {
+        Column(modifier) {
+            summaryLines(report).forEach { BasicText(it) }
+        }
+    }
 
     override fun export(report: Report, output: OutputStream) {
         val lines = summaryLines(report) + report.transactions.map { "${it.transactionAt};${it.outletName};${it.amount}" }

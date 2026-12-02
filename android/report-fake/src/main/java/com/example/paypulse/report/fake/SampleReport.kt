@@ -1,4 +1,4 @@
-package com.example.paypulse.core.report.fake
+package com.example.paypulse.report.fake
 
 import com.example.paypulse.core.report.Report
 import com.example.paypulse.core.report.ReportAmounts

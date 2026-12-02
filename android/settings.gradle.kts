@@ -25,4 +25,5 @@ dependencyResolutionManagement {
 rootProject.name = "PayPulse"
 include(":app")
 include(":core")
+include(":report-fake")
  

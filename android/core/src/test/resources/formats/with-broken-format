@@ -1,3 +1,3 @@
-com.example.paypulse.core.report.fake.FakeReportFormat
+com.example.paypulse.core.report.ZuluTestFormat
 com.example.paypulse.core.report.MissingFormat
 com.example.paypulse.core.report.AnotherTestFormat

@@ -19,4 +19,6 @@ open class TestFormat(
 
 class AnotherTestFormat : TestFormat("another")
 
-class DuplicateIdTestFormat : TestFormat("fake")
+class ZuluTestFormat : TestFormat("zulu")
+
+class DuplicateIdTestFormat : TestFormat("another")
