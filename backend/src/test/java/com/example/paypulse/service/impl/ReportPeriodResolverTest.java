@@ -6,6 +6,7 @@ import com.example.paypulse.exception.ErrorCode;
 import com.example.paypulse.service.ReportPeriod;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.Instant;
@@ -62,7 +63,7 @@ class ReportPeriodResolverTest {
     }
 
     @ParameterizedTest
-    @EnumSource(ReportType.class)
+    @EnumSource(value = ReportType.class, names = {"WEEKLY", "MONTHLY"})
     void exactlyThirteenMonthsIsAllowed(ReportType type) {
         ReportPeriod period = resolver.resolve(type, day("2025-11-01"), day("2026-11-30"));
 
@@ -70,9 +71,29 @@ class ReportPeriodResolverTest {
     }
 
     @ParameterizedTest
-    @EnumSource(ReportType.class)
+    @EnumSource(value = ReportType.class, names = {"WEEKLY", "MONTHLY"})
     void oneDayOverThirteenMonthsIsRangeTooLarge(ReportType type) {
         expectError(type, day("2025-11-01"), day("2026-12-01"), ErrorCode.RANGE_TOO_LARGE);
+    }
+
+    @Test
+    void dailyAllowsExactlyThreeMonths() {
+        ReportPeriod period = resolver.resolve(ReportType.DAILY, day("2026-09-01"), day("2026-11-30"));
+
+        assertThat(period).isEqualTo(new ReportPeriod(day("2026-09-01"), day("2026-11-30")));
+    }
+
+    @Test
+    void dailyOneDayOverThreeMonthsIsRangeTooLarge() {
+        expectError(ReportType.DAILY, day("2026-09-01"), day("2026-12-01"), ErrorCode.RANGE_TOO_LARGE);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DAILY, 2026-09-01, 2026-12-01, 3", "WEEKLY, 2025-11-01, 2026-12-01, 13",
+            "MONTHLY, 2025-11-01, 2026-12-01, 13"})
+    void rangeTooLargeMessageNamesTheLimitOfTheType(ReportType type, LocalDate from, LocalDate to, int months) {
+        assertThatThrownBy(() -> resolver.resolve(type, from, to))
+                .hasMessage("The date range of a " + type + " report must not be longer than " + months + " months.");
     }
 
     @Test

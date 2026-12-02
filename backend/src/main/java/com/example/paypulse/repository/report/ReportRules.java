@@ -9,8 +9,9 @@ public final class ReportRules {
     public static final ZoneId ZONE = ZoneId.of("Europe/Zagreb");
     public static final String CURRENCY = "EUR";
     public static final int DEFAULT_PAGE_SIZE = 100;
+    public static final int AMOUNT_SCALE = 2;
 
-    public static final int MAX_MONTHS_DAILY = 13;
+    public static final int MAX_MONTHS_DAILY = 3;
     public static final int MAX_MONTHS_WEEKLY = 13;
     public static final int MAX_MONTHS_MONTHLY = 13;
 

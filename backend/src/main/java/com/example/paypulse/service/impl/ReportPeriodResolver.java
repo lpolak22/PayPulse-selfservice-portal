@@ -19,7 +19,7 @@ public class ReportPeriodResolver {
         int maxMonths = maxMonths(type);
         if (to.plusDays(1).isAfter(from.plusMonths(maxMonths))) {
             throw new ApiException(ErrorCode.RANGE_TOO_LARGE,
-                    "The date range must not be longer than " + maxMonths + " months.");
+                    "The date range of a " + type + " report must not be longer than " + maxMonths + " months.");
         }
         return new ReportPeriod(type.periodStart(from), type.periodEnd(to));
     }
