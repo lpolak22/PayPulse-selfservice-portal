@@ -2,7 +2,6 @@ package com.example.paypulse.core.report
 
 import java.math.BigDecimal
 import java.time.Instant
-import java.time.LocalDate
 
 data class ReportMerchant(
     val id: Long,
@@ -18,21 +17,30 @@ data class ReportHeader(
     val type: ReportType,
     val merchant: ReportMerchant,
     val period: ReportPeriod,
-    val outlets: List<ReportOutlet>
+    val outlets: List<ReportOutlet>,
+    val generatedAt: Instant
 )
 
 data class ReportRow(
-    val periodStart: LocalDate,
+    val period: ReportPeriod,
     val outlet: ReportOutlet,
-    val count: Int,
-    val amount: BigDecimal
+    val amounts: ReportAmounts
 )
 
 data class ReportTotals(
-    val count: Int,
-    val amount: BigDecimal,
+    val amounts: ReportAmounts,
     val currency: String
 )
+
+data class ReportAmounts(
+    val saleCount: Int,
+    val refundCount: Int,
+    val gross: BigDecimal,
+    val refunds: BigDecimal
+) {
+    val net: BigDecimal
+        get() = gross - refunds
+}
 
 data class ReportTransaction(
     val id: Long,
@@ -44,5 +52,7 @@ data class ReportTransaction(
     val type: String,
     val status: String,
     val amount: BigDecimal,
-    val currency: String
+    val currency: String,
+    val authCode: String?,
+    val rrn: String?
 )
