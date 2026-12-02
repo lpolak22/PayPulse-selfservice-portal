@@ -37,10 +37,7 @@ data class ReportAmounts(
     val refundCount: Int,
     val gross: BigDecimal,
     val refunds: BigDecimal
-) {
-    val net: BigDecimal
-        get() = gross - refunds
-}
+)
 
 data class ReportTransaction(
     val id: Long,

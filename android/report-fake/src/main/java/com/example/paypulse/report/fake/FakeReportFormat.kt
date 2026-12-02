@@ -30,7 +30,7 @@ class FakeReportFormat : ReportFormat {
         listOf(
             header.merchant.name,
             "${header.type} ${header.period.from} - ${header.period.to}",
-            "${totals.amounts.saleCount} / ${totals.amounts.net} ${totals.currency}"
+            "${totals.amounts.saleCount} / ${totals.amounts.gross} ${totals.currency}"
         )
     }
 }

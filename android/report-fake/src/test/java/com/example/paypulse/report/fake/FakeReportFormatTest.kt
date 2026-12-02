@@ -25,6 +25,7 @@ class FakeReportFormatTest {
 
         val lines = output.toString(Charsets.UTF_8.name()).lines().filter { it.isNotEmpty() }
         assertEquals("Konzum d.d.", lines.first())
+        assertEquals("2 / 57.40 EUR", lines[2])
         assertEquals(3 + SampleReport.weekly.transactions.size, lines.size)
     }
 }
