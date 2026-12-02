@@ -45,8 +45,7 @@ public class ReportMapper {
                 data.transactionCount(),
                 data.refundCount(),
                 gross,
-                refunds,
-                gross.subtract(refunds)
+                refunds
         );
     }
 
@@ -56,7 +55,6 @@ public class ReportMapper {
                 rows.stream().mapToLong(ReportRowResponse::refundCount).sum(),
                 sum(rows, ReportRowResponse::gross),
                 sum(rows, ReportRowResponse::refunds),
-                sum(rows, ReportRowResponse::net),
                 ReportRules.CURRENCY
         );
     }

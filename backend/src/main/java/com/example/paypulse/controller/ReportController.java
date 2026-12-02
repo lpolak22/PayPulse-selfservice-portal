@@ -43,9 +43,9 @@ public class ReportController {
             description = "Dates are inclusive days in Europe/Zagreb. WEEKLY widens the period to whole ISO weeks "
                     + "(Monday to Sunday), MONTHLY to whole calendar months. The requested range is at most "
                     + "3 months for DAILY and 13 months for WEEKLY and MONTHLY. Only EUR transactions are included. "
-                    + "gross counts approved sales, refunds count refunded refunds, net = gross - refunds. "
-                    + "Header, rows and totals are the same on every page; only transactions are paged, "
-                    + "oldest first. Times in transactions are UTC.")
+                    + "gross counts approved sales and is not reduced by refunds; refunds count refunded refunds "
+                    + "and are shown separately. Header, rows and totals are the same on every page; only "
+                    + "transactions are paged, oldest first. Times in transactions are UTC.")
     @ApiResponse(responseCode = "200", description = "The report with one page of transactions")
     @ApiResponse(responseCode = "400", description = "INVALID_PERIOD: to is before from; "
             + "RANGE_TOO_LARGE: the range is longer than allowed for the type; "

@@ -7,7 +7,6 @@ public record ReportTotalsResponse(
         long refundCount,
         BigDecimal gross,
         BigDecimal refunds,
-        BigDecimal net,
         String currency
 ) {
 }

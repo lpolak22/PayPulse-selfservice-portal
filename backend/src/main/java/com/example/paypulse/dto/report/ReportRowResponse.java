@@ -10,7 +10,6 @@ public record ReportRowResponse(
         long transactionCount,
         long refundCount,
         BigDecimal gross,
-        BigDecimal refunds,
-        BigDecimal net
+        BigDecimal refunds
 ) {
 }

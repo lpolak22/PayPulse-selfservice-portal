@@ -90,13 +90,12 @@ class ReportApiTest extends ApiIntegrationTest {
         assertThat(report.header().currency()).isEqualTo("EUR");
         assertThat(report.header().generatedAt()).isNotNull();
         assertThat(report.rows()).containsExactly(
-                row("2026-11-02", "2026-11-08", outlet(alpha, "Alpha"), 1, 0, "10.00", "0.00", "10.00"),
-                row("2026-11-02", "2026-11-08", outlet(beta, "Beta"), 1, 0, "20.00", "0.00", "20.00"),
-                row("2026-11-09", "2026-11-15", outlet(alpha, "Alpha"), 1, 1, "30.00", "5.00", "25.00"),
-                row("2026-11-16", "2026-11-22", outlet(beta, "Beta"), 1, 0, "40.00", "0.00", "40.00"),
-                row("2026-11-23", "2026-11-29", outlet(alpha, "Alpha"), 1, 0, "50.00", "0.00", "50.00"));
-        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(5, 1, amount("150.00"), amount("5.00"),
-                amount("145.00"), "EUR"));
+                row("2026-11-02", "2026-11-08", outlet(alpha, "Alpha"), 1, 0, "10.00", "0.00"),
+                row("2026-11-02", "2026-11-08", outlet(beta, "Beta"), 1, 0, "20.00", "0.00"),
+                row("2026-11-09", "2026-11-15", outlet(alpha, "Alpha"), 1, 1, "30.00", "5.00"),
+                row("2026-11-16", "2026-11-22", outlet(beta, "Beta"), 1, 0, "40.00", "0.00"),
+                row("2026-11-23", "2026-11-29", outlet(alpha, "Alpha"), 1, 0, "50.00", "0.00"));
+        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(5, 1, amount("150.00"), amount("5.00"), "EUR"));
         assertThat(report.transactions().page()).isZero();
         assertThat(report.transactions().pageSize()).isEqualTo(100);
         assertThat(report.transactions().total()).isEqualTo(listedIds.size());
@@ -205,8 +204,7 @@ class ReportApiTest extends ApiIntegrationTest {
         ReportResponse report = report(request(ReportType.WEEKLY, FROM, TO, merchantOnlyNotCounted));
 
         assertThat(report.rows()).isEmpty();
-        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(0, 0, amount("0.00"), amount("0.00"),
-                amount("0.00"), "EUR"));
+        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(0, 0, amount("0.00"), amount("0.00"), "EUR"));
         assertThat(ids(report)).containsExactlyElementsOf(ids);
     }
 
@@ -268,7 +266,7 @@ class ReportApiTest extends ApiIntegrationTest {
     void amountsAlwaysHaveTwoDecimals() throws Exception {
         String body = body(user, weekly());
 
-        assertThat(body).contains("\"gross\":10.00", "\"refunds\":0.00", "\"net\":145.00");
+        assertThat(body).contains("\"gross\":10.00", "\"refunds\":0.00", "\"refunds\":5.00", "\"gross\":150.00");
     }
 
     @Test
@@ -379,7 +377,6 @@ class ReportApiTest extends ApiIntegrationTest {
                 rows.stream().mapToLong(ReportRowResponse::refundCount).sum(),
                 rows.stream().map(ReportRowResponse::gross).reduce(amount("0.00"), BigDecimal::add),
                 rows.stream().map(ReportRowResponse::refunds).reduce(amount("0.00"), BigDecimal::add),
-                rows.stream().map(ReportRowResponse::net).reduce(amount("0.00"), BigDecimal::add),
                 "EUR");
     }
 
@@ -388,9 +385,9 @@ class ReportApiTest extends ApiIntegrationTest {
     }
 
     private static ReportRowResponse row(String start, String end, ReportOutletResponse outlet, long count,
-                                         long refundCount, String gross, String refunds, String net) {
+                                         long refundCount, String gross, String refunds) {
         return new ReportRowResponse(LocalDate.parse(start), LocalDate.parse(end), outlet, count, refundCount,
-                amount(gross), amount(refunds), amount(net));
+                amount(gross), amount(refunds));
     }
 
     private static BigDecimal amount(String value) {
