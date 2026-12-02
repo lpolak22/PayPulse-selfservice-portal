@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.ui.dashboard.DashboardRoute
+import com.example.paypulse.ui.reports.ReportsRoute
 import com.example.paypulse.ui.terminals.TerminalsRoute
 import com.example.paypulse.ui.transactions.TransactionsRoute
 import com.example.paypulse.ui.transactions.details.TransactionDetailsRoute
@@ -35,7 +36,9 @@ fun AppShellNavHost(
             TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = {})
         }
         transactionDestinations(navController, onMenuClick)
-        comingSoon<ShellRoute.Reports>(DrawerItem.REPORTS, onMenuClick)
+        composable<ShellRoute.Reports> {
+            ReportsRoute(onMenuClick = onMenuClick, onReportClick = {})
+        }
         composable<ShellRoute.Users> {
             UserManagementNavHost(currentUserRole = user.role, onMenuClick = onMenuClick)
         }

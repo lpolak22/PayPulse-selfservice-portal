@@ -1,0 +1,128 @@
+package com.example.paypulse.ui.reports
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.paypulse.data.AppContainer
+import com.example.paypulse.domain.dashboard.DashboardPeriod
+import com.example.paypulse.domain.report.ReportPeriodType
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+
+private const val FAKE_LOAD_DELAY_MS = 600L
+private const val FAKE_GENERATION_DELAY_MS = 1_200L
+
+class ReportsViewModel(clock: Clock) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(initialState(LocalDate.now(clock.withZone(DashboardPeriod.ZONE))))
+    val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
+
+    private var merchantsJob: Job? = null
+    private var outletsJob: Job? = null
+    private var lastRequest: ReportRequest? = null
+
+    init {
+        loadMerchants()
+    }
+
+    fun onEvent(event: ReportsEvent) {
+        when (event) {
+            is ReportsEvent.MerchantSelected -> selectMerchant(event.id)
+            is ReportsEvent.OutletSelected -> updateCriteria { it.copy(selectedOutletId = event.id) }
+            is ReportsEvent.TypeSelected -> selectType(event.type)
+            is ReportsEvent.PeriodDateSelected -> updateCriteria { it.copy(period = it.type.rangeContaining(event.date)) }
+            is ReportsEvent.FormatSelected -> updateCriteria { it.copy(selectedFormatId = event.id) }
+            ReportsEvent.GenerateClicked -> generateSelected()
+            ReportsEvent.RetryGenerate -> lastRequest?.let(::generate)
+            ReportsEvent.RetryMerchants -> loadMerchants()
+            ReportsEvent.RetryOutlets -> _uiState.value.selectedMerchantId?.let(::loadOutlets)
+            ReportsEvent.MenuClicked, is ReportsEvent.ReportClicked, is ReportsEvent.DownloadClicked -> Unit
+        }
+    }
+
+    private fun loadMerchants() {
+        merchantsJob?.cancel()
+        _uiState.update { it.copy(merchants = ReportOptions.Loading) }
+        merchantsJob = viewModelScope.launch {
+            delay(FAKE_LOAD_DELAY_MS)
+            val merchants = ReportsSampleData.merchants
+            _uiState.update { it.copy(merchants = ReportOptions.Loaded(merchants)) }
+            merchants.singleOrNull()?.let { selectMerchant(it.id) }
+        }
+    }
+
+    private fun selectMerchant(id: Long) {
+        updateCriteria { it.copy(selectedMerchantId = id, selectedOutletId = null) }
+        loadOutlets(id)
+    }
+
+    private fun selectType(type: ReportPeriodType) {
+        updateCriteria { it.copy(type = type, period = type.rangeContaining(it.period.from)) }
+    }
+
+    private fun updateCriteria(change: (ReportsUiState) -> ReportsUiState) {
+        _uiState.update { change(it).withoutNoDataMessage() }
+    }
+
+    private fun loadOutlets(merchantId: Long) {
+        outletsJob?.cancel()
+        _uiState.update { it.copy(outlets = ReportOptions.Loading) }
+        outletsJob = viewModelScope.launch {
+            delay(FAKE_LOAD_DELAY_MS)
+            val outlets = ReportsSampleData.outlets[merchantId].orEmpty()
+            _uiState.update { it.copy(outlets = ReportOptions.Loaded(outlets)) }
+        }
+    }
+
+    private fun generateSelected() {
+        val state = _uiState.value
+        if (!state.canGenerate) return
+        state.toRequest()?.let(::generate)
+    }
+
+    private fun generate(request: ReportRequest) {
+        lastRequest = request
+        _uiState.update { it.copy(generation = ReportGeneration.Generating) }
+        viewModelScope.launch {
+            delay(FAKE_GENERATION_DELAY_MS)
+            val report = ReportsSampleData.generate(request)
+            _uiState.update { it.withGenerated(report) }
+        }
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer { ReportsViewModel(AppContainer.clock) }
+        }
+    }
+}
+
+private fun initialState(today: LocalDate) = ReportsUiState(
+    today = today,
+    type = ReportPeriodType.WEEKLY,
+    period = ReportPeriodType.WEEKLY.rangeContaining(today),
+    formats = ReportsSampleData.formats,
+    selectedFormatId = ReportsSampleData.formats.firstOrNull()?.id
+)
+
+private fun ReportsUiState.toRequest(): ReportRequest? {
+    val merchant = (merchants as? ReportOptions.Loaded)?.options?.find { it.id == selectedMerchantId } ?: return null
+    val format = formats.find { it.id == selectedFormatId } ?: return null
+    val outlet = (outlets as? ReportOptions.Loaded)?.options?.find { it.id == selectedOutletId }
+    return ReportRequest(merchant = merchant, outlet = outlet, type = type, period = period, format = format)
+}
+
+private fun ReportsUiState.withoutNoDataMessage(): ReportsUiState =
+    if (generation == ReportGeneration.NoData) copy(generation = ReportGeneration.Idle) else this
+
+private fun ReportsUiState.withGenerated(report: GeneratedReportItem?): ReportsUiState =
+    if (report == null) copy(generation = ReportGeneration.NoData)
+    else copy(generation = ReportGeneration.Idle, reports = listOf(report) + reports)

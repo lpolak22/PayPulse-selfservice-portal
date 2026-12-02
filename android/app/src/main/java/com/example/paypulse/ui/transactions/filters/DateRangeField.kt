@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
 import com.example.paypulse.domain.dashboard.DateRange
 import com.example.paypulse.ui.components.UpToToday
+import com.example.paypulse.ui.components.toPickerDate
+import com.example.paypulse.ui.components.toPickerMillis
 import com.example.paypulse.ui.transactions.TransactionDateFormat
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 private const val SELECTABLE_YEARS_BACK = 2
 
@@ -89,8 +89,8 @@ private fun DateRangeDialog(
     onDismiss: () -> Unit
 ) {
     val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = range.from.toUtcMillis(),
-        initialSelectedEndDateMillis = range.to.toUtcMillis(),
+        initialSelectedStartDateMillis = range.from.toPickerMillis(),
+        initialSelectedEndDateMillis = range.to.toPickerMillis(),
         yearRange = (today.year - SELECTABLE_YEARS_BACK)..today.year,
         selectableDates = UpToToday(today)
     )
@@ -120,9 +120,5 @@ private fun PickerTitle() {
 private fun DateRangePickerState.toDateRange(): DateRange? {
     val start = selectedStartDateMillis ?: return null
     val end = selectedEndDateMillis ?: return null
-    return DateRange(from = start.toUtcDate(), to = end.toUtcDate())
+    return DateRange(from = start.toPickerDate(), to = end.toPickerDate())
 }
-
-private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()

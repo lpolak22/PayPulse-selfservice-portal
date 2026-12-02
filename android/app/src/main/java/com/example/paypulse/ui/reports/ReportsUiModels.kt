@@ -16,3 +16,11 @@ data class GeneratedReportItem(
     val outletName: String?,
     val sizeBytes: Long
 )
+
+data class ReportRequest(
+    val merchant: ReportFilterOption,
+    val outlet: ReportFilterOption?,
+    val type: ReportPeriodType,
+    val period: DateRange,
+    val format: ReportFormatOption
+)
