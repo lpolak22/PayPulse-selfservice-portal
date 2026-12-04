@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.dashboard.DashboardPeriod
+import com.example.paypulse.domain.merchant.MerchantRepository
+import com.example.paypulse.domain.outlet.OutletRepository
 import com.example.paypulse.domain.report.ReportPeriodType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -17,10 +19,13 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 
-private const val FAKE_LOAD_DELAY_MS = 600L
 private const val FAKE_GENERATION_DELAY_MS = 1_200L
 
-class ReportsViewModel(clock: Clock) : ViewModel() {
+class ReportsViewModel(
+    clock: Clock,
+    private val merchantRepository: MerchantRepository,
+    private val outletRepository: OutletRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(initialState(LocalDate.now(clock.withZone(DashboardPeriod.ZONE))))
     val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
@@ -52,10 +57,9 @@ class ReportsViewModel(clock: Clock) : ViewModel() {
         merchantsJob?.cancel()
         _uiState.update { it.copy(merchants = ReportOptions.Loading) }
         merchantsJob = viewModelScope.launch {
-            delay(FAKE_LOAD_DELAY_MS)
-            val merchants = ReportsSampleData.merchants
-            _uiState.update { it.copy(merchants = ReportOptions.Loaded(merchants)) }
-            merchants.singleOrNull()?.let { selectMerchant(it.id) }
+            val merchants = merchantRepository.loadAllReportOptions()
+            _uiState.update { it.copy(merchants = merchants) }
+            (merchants as? ReportOptions.Loaded)?.options?.singleOrNull()?.let { selectMerchant(it.id) }
         }
     }
 
@@ -76,9 +80,8 @@ class ReportsViewModel(clock: Clock) : ViewModel() {
         outletsJob?.cancel()
         _uiState.update { it.copy(outlets = ReportOptions.Loading) }
         outletsJob = viewModelScope.launch {
-            delay(FAKE_LOAD_DELAY_MS)
-            val outlets = ReportsSampleData.outlets[merchantId].orEmpty()
-            _uiState.update { it.copy(outlets = ReportOptions.Loaded(outlets)) }
+            val outlets = outletRepository.loadAllReportOptions(merchantId)
+            _uiState.update { it.copy(outlets = outlets) }
         }
     }
 
@@ -100,7 +103,9 @@ class ReportsViewModel(clock: Clock) : ViewModel() {
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { ReportsViewModel(AppContainer.clock) }
+            initializer {
+                ReportsViewModel(AppContainer.clock, AppContainer.merchantRepository, AppContainer.outletRepository)
+            }
         }
     }
 }
@@ -123,6 +128,5 @@ private fun ReportsUiState.toRequest(): ReportRequest? {
 private fun ReportsUiState.withoutNoDataMessage(): ReportsUiState =
     if (generation == ReportGeneration.NoData) copy(generation = ReportGeneration.Idle) else this
 
-private fun ReportsUiState.withGenerated(report: GeneratedReportItem?): ReportsUiState =
-    if (report == null) copy(generation = ReportGeneration.NoData)
-    else copy(generation = ReportGeneration.Idle, reports = listOf(report) + reports)
+private fun ReportsUiState.withGenerated(report: GeneratedReportItem): ReportsUiState =
+    copy(generation = ReportGeneration.Idle, reports = listOf(report) + reports)

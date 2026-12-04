@@ -5,8 +5,6 @@ import java.time.LocalDate
 import java.util.UUID
 
 object ReportsSampleData {
-    private const val NO_DATA_OUTLET_ID = 12L
-
     private val sizeByType = mapOf(
         ReportPeriodType.DAILY to 845L,
         ReportPeriodType.WEEKLY to 12_412L,
@@ -40,9 +38,8 @@ object ReportsSampleData {
         report("1", "CSV", ReportPeriodType.DAILY, today.minusDays(1), "Trgovina Kvadrat d.o.o.", "PM Ilica 12", 845)
     )
 
-    fun generate(request: ReportRequest): GeneratedReportItem? {
-        if (request.outlet?.id == NO_DATA_OUTLET_ID) return null
-        return GeneratedReportItem(
+    fun generate(request: ReportRequest): GeneratedReportItem =
+        GeneratedReportItem(
             id = UUID.randomUUID().toString(),
             formatLabel = request.format.label,
             type = request.type,
@@ -51,7 +48,6 @@ object ReportsSampleData {
             outletName = request.outlet?.name,
             sizeBytes = sizeByType.getValue(request.type)
         )
-    }
 
     private fun report(
         id: String,
