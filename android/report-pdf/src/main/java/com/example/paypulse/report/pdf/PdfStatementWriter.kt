@@ -13,10 +13,10 @@ internal class PdfStatementWriter(private val paints: PdfPaints = PdfPaints()) {
     private val summary = PdfSummaryPainter(paints)
     private val table = PdfTablePainter(paints)
 
-    fun write(statement: PdfStatement, output: OutputStream) {
+    fun write(statement: PdfStatement, output: OutputStream, pages: List<PdfPage> = statement.pages) {
         val document = PdfDocument()
         try {
-            statement.pages.forEach { drawPage(document, statement, it) }
+            pages.forEach { drawPage(document, statement, it) }
             document.writeTo(output)
         } finally {
             document.close()
