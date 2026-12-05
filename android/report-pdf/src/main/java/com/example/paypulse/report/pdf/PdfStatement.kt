@@ -11,6 +11,7 @@ internal class PdfStatement(val report: Report) {
     val headerLines: List<PdfLine> = headerLines(report.header)
     val totalsTitle: String = "Ukupno"
     val totalLines: List<PdfLine> = totalLines(report.totals)
+    val footerNote: String = "${report.header.merchant.name} · ${PdfText.period(report.header.period)}"
     val pages: List<PdfPage> = PdfPagination.pages(
         rowCount = report.transactions.size,
         firstPageRows = PdfLayout.rowsPerPage(PdfLayout.summaryHeight(headerLines.size, totalLines.size)),

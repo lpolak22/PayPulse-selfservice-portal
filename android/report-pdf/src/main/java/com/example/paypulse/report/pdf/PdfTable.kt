@@ -10,6 +10,8 @@ internal class PdfColumn(
 )
 
 internal object PdfTable {
+    const val EMPTY_MESSAGE = "Nema transakcija u odabranom razdoblju."
+
     val columns: List<PdfColumn> = listOf(
         PdfColumn("Datum i vrijeme", 82f) { PdfText.dateTime(it.transactionAt) },
         PdfColumn("Prodajno mjesto", 100f) { it.outletName },
