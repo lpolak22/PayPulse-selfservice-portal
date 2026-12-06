@@ -74,6 +74,21 @@ class CsvValuesTest {
     }
 
     @Test
+    fun maskedCardNumber_isKept() {
+        assertEquals("478560******9947", CsvValues.cardNumber("478560******9947"))
+    }
+
+    @Test
+    fun fullCardNumber_isMaskedSixPlusFour() {
+        assertEquals("411111******1111", CsvValues.cardNumber("4111 1111 1111 1111"))
+    }
+
+    @Test
+    fun missingCardNumber_staysMissing() {
+        assertEquals(null, CsvValues.cardNumber(null))
+    }
+
+    @Test
     fun line_joinsValuesWithSemicolons() {
         assertEquals("a;\"b;c\";", CsvValues.line(listOf("a", CsvValues.text("b;c"), CsvValues.text(null))))
     }

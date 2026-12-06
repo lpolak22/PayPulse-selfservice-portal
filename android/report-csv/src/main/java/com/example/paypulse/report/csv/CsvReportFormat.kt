@@ -19,6 +19,6 @@ class CsvReportFormat : ReportFormat {
     }
 
     override fun export(report: Report, output: OutputStream) {
-        TODO("PULSE-53")
+        CsvReportWriter.write(report, output)
     }
 }
