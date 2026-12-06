@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -16,6 +17,7 @@ import java.net.InetAddress;
 import java.time.LocalDateTime;
 
 @Entity
+@Immutable
 @Table(name = "audit_log")
 public class AuditLog {
 
@@ -28,7 +30,7 @@ public class AuditLog {
     private Long actorUserId;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 50)
+    @Column(nullable = false, length = 30)
     private AuditAction action;
 
     @Column(name = "entity_type", nullable = false, length = 30)
