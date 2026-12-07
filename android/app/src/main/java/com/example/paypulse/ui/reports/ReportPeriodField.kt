@@ -27,8 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
-import com.example.paypulse.domain.dashboard.DateRange
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportPeriod
+import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.ui.components.UpToToday
 import com.example.paypulse.ui.components.toPickerDate
 import com.example.paypulse.ui.components.toPickerMillis
@@ -38,8 +38,8 @@ private const val SELECTABLE_YEARS_BACK = 2
 
 @Composable
 fun ReportPeriodField(
-    type: ReportPeriodType,
-    period: DateRange,
+    type: ReportType,
+    period: ReportPeriod,
     today: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     modifier: Modifier = Modifier

@@ -25,6 +25,7 @@
     <string name="reports_outlets_failed">Popis prodajnih mjesta nije učitan.</string>
 
     <string name="reports_format_label">Format</string>
+    <string name="reports_formats_empty">Nema dostupnih formata izvještaja.</string>
     <string name="reports_generate">Generiraj izvještaj</string>
     <string name="reports_generating">Generiranje izvještaja</string>
     <string name="reports_no_data">Nema podataka za odabrane kriterije</string>

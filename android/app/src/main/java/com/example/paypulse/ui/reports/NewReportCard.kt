@@ -15,7 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.ui.components.LoadingButton
 import com.example.paypulse.ui.components.SegmentedSwitch
 
@@ -45,7 +45,7 @@ fun NewReportCard(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit, modifi
 @Composable
 private fun ReportFilters(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit) {
     SegmentedSwitch(
-        options = ReportPeriodType.entries,
+        options = ReportType.entries,
         selected = state.type,
         onSelect = { onEvent(ReportsEvent.TypeSelected(it)) },
         label = { stringResource(it.label()) }

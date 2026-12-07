@@ -1,13 +1,13 @@
 package com.example.paypulse.ui.reports
 
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportType
 import java.time.LocalDate
 
 sealed interface ReportsEvent {
     data object MenuClicked : ReportsEvent
     data class MerchantSelected(val id: Long) : ReportsEvent
     data class OutletSelected(val id: Long?) : ReportsEvent
-    data class TypeSelected(val type: ReportPeriodType) : ReportsEvent
+    data class TypeSelected(val type: ReportType) : ReportsEvent
     data class PeriodDateSelected(val date: LocalDate) : ReportsEvent
     data class FormatSelected(val id: String) : ReportsEvent
     data object GenerateClicked : ReportsEvent

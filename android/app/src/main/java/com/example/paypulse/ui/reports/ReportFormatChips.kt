@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReportFormatChips(
     formats: List<ReportFormatOption>,
@@ -34,19 +33,29 @@ fun ReportFormatChips(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        FlowRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            formats.forEach { format ->
-                FormatChip(
-                    label = format.label,
-                    selected = format.id == selectedId,
-                    onClick = { onSelect(format.id) }
-                )
-            }
+        if (formats.isEmpty()) {
+            ReportInfoNote(text = stringResource(R.string.reports_formats_empty))
+        } else {
+            FormatChipRow(formats = formats, selectedId = selectedId, onSelect = onSelect)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FormatChipRow(formats: List<ReportFormatOption>, selectedId: String?, onSelect: (String) -> Unit) {
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        formats.forEach { format ->
+            FormatChip(
+                label = format.label,
+                selected = format.id == selectedId,
+                onClick = { onSelect(format.id) }
+            )
         }
     }
 }

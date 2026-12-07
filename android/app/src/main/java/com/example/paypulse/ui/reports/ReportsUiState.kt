@@ -1,13 +1,13 @@
 package com.example.paypulse.ui.reports
 
-import com.example.paypulse.domain.dashboard.DateRange
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportPeriod
+import com.example.paypulse.core.report.ReportType
 import java.time.LocalDate
 
 data class ReportsUiState(
     val today: LocalDate,
-    val type: ReportPeriodType,
-    val period: DateRange,
+    val type: ReportType,
+    val period: ReportPeriod,
     val merchants: ReportOptions = ReportOptions.Loading,
     val selectedMerchantId: Long? = null,
     val outlets: ReportOptions = ReportOptions.Loaded(emptyList()),

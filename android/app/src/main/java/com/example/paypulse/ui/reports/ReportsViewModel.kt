@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.paypulse.core.report.ReportFormat
+import com.example.paypulse.core.report.ReportFormats
+import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.dashboard.DashboardPeriod
 import com.example.paypulse.domain.merchant.MerchantRepository
 import com.example.paypulse.domain.outlet.OutletRepository
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.domain.report.periodContaining
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,10 +27,13 @@ private const val FAKE_GENERATION_DELAY_MS = 1_200L
 class ReportsViewModel(
     clock: Clock,
     private val merchantRepository: MerchantRepository,
-    private val outletRepository: OutletRepository
+    private val outletRepository: OutletRepository,
+    formats: List<ReportFormat>
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(initialState(LocalDate.now(clock.withZone(DashboardPeriod.ZONE))))
+    private val _uiState = MutableStateFlow(
+        initialState(LocalDate.now(clock.withZone(DashboardPeriod.ZONE)), formats.map { it.toOption() })
+    )
     val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
 
     private var merchantsJob: Job? = null
@@ -43,7 +49,7 @@ class ReportsViewModel(
             is ReportsEvent.MerchantSelected -> selectMerchant(event.id)
             is ReportsEvent.OutletSelected -> updateCriteria { it.copy(selectedOutletId = event.id) }
             is ReportsEvent.TypeSelected -> selectType(event.type)
-            is ReportsEvent.PeriodDateSelected -> updateCriteria { it.copy(period = it.type.rangeContaining(event.date)) }
+            is ReportsEvent.PeriodDateSelected -> updateCriteria { it.copy(period = it.type.periodContaining(event.date)) }
             is ReportsEvent.FormatSelected -> updateCriteria { it.copy(selectedFormatId = event.id) }
             ReportsEvent.GenerateClicked -> generateSelected()
             ReportsEvent.RetryGenerate -> lastRequest?.let(::generate)
@@ -68,8 +74,8 @@ class ReportsViewModel(
         loadOutlets(id)
     }
 
-    private fun selectType(type: ReportPeriodType) {
-        updateCriteria { it.copy(type = type, period = type.rangeContaining(it.period.from)) }
+    private fun selectType(type: ReportType) {
+        updateCriteria { it.copy(type = type, period = type.periodContaining(it.period.from)) }
     }
 
     private fun updateCriteria(change: (ReportsUiState) -> ReportsUiState) {
@@ -104,19 +110,26 @@ class ReportsViewModel(
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                ReportsViewModel(AppContainer.clock, AppContainer.merchantRepository, AppContainer.outletRepository)
+                ReportsViewModel(
+                    clock = AppContainer.clock,
+                    merchantRepository = AppContainer.merchantRepository,
+                    outletRepository = AppContainer.outletRepository,
+                    formats = ReportFormats.available()
+                )
             }
         }
     }
 }
 
-private fun initialState(today: LocalDate) = ReportsUiState(
+private fun initialState(today: LocalDate, formats: List<ReportFormatOption>) = ReportsUiState(
     today = today,
-    type = ReportPeriodType.WEEKLY,
-    period = ReportPeriodType.WEEKLY.rangeContaining(today),
-    formats = ReportsSampleData.formats,
-    selectedFormatId = ReportsSampleData.formats.firstOrNull()?.id
+    type = ReportType.WEEKLY,
+    period = ReportType.WEEKLY.periodContaining(today),
+    formats = formats,
+    selectedFormatId = formats.firstOrNull()?.id
 )
+
+private fun ReportFormat.toOption() = ReportFormatOption(id = id, label = label)
 
 private fun ReportsUiState.toRequest(): ReportRequest? {
     val merchant = (merchants as? ReportOptions.Loaded)?.options?.find { it.id == selectedMerchantId } ?: return null

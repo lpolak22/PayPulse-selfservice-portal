@@ -2,7 +2,8 @@ package com.example.paypulse.ui.reports
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportType
+import com.example.paypulse.domain.report.periodContaining
 import com.example.paypulse.ui.theme.PayPulseTheme
 import java.time.LocalDate
 
@@ -12,17 +13,18 @@ private fun previewState(
     merchants: ReportOptions = ReportOptions.Loaded(ReportsSampleData.merchants),
     selectedMerchantId: Long? = null,
     outlets: ReportOptions = ReportOptions.Loaded(emptyList()),
+    formats: List<ReportFormatOption> = ReportsSampleData.formats,
     generation: ReportGeneration = ReportGeneration.Idle,
     reports: List<GeneratedReportItem> = emptyList()
 ) = ReportsUiState(
     today = previewToday,
-    type = ReportPeriodType.WEEKLY,
-    period = ReportPeriodType.WEEKLY.rangeContaining(previewToday),
+    type = ReportType.WEEKLY,
+    period = ReportType.WEEKLY.periodContaining(previewToday),
     merchants = merchants,
     selectedMerchantId = selectedMerchantId,
     outlets = outlets,
-    formats = ReportsSampleData.formats,
-    selectedFormatId = ReportsSampleData.formats.first().id,
+    formats = formats,
+    selectedFormatId = formats.firstOrNull()?.id,
     generation = generation,
     reports = reports
 )
@@ -56,6 +58,16 @@ private fun ReportsNoDataPreview() = ReportsPreview(selectedMerchantState(genera
 @PreviewLightDark
 @Composable
 private fun ReportsErrorPreview() = ReportsPreview(selectedMerchantState(generation = ReportGeneration.Failed))
+
+@PreviewLightDark
+@Composable
+private fun ReportsNoFormatsPreview() = ReportsPreview(
+    previewState(
+        selectedMerchantId = 1L,
+        outlets = ReportOptions.Loaded(ReportsSampleData.outlets.getValue(1L)),
+        formats = emptyList()
+    )
+)
 
 @PreviewLightDark
 @Composable

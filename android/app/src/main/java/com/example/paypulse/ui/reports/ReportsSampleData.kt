@@ -1,14 +1,15 @@
 package com.example.paypulse.ui.reports
 
-import com.example.paypulse.domain.report.ReportPeriodType
+import com.example.paypulse.core.report.ReportType
+import com.example.paypulse.domain.report.periodContaining
 import java.time.LocalDate
 import java.util.UUID
 
 object ReportsSampleData {
     private val sizeByType = mapOf(
-        ReportPeriodType.DAILY to 845L,
-        ReportPeriodType.WEEKLY to 12_412L,
-        ReportPeriodType.MONTHLY to 184_320L
+        ReportType.DAILY to 845L,
+        ReportType.WEEKLY to 12_412L,
+        ReportType.MONTHLY to 184_320L
     )
 
     val merchants = listOf(
@@ -33,9 +34,9 @@ object ReportsSampleData {
     )
 
     fun reports(today: LocalDate): List<GeneratedReportItem> = listOf(
-        report("3", "PDF", ReportPeriodType.MONTHLY, today.minusMonths(1), "Zagreb Retail Group d.o.o.", null, 184_320),
-        report("2", "CSV", ReportPeriodType.WEEKLY, today.minusWeeks(1), "Trgovina Kvadrat d.o.o.", null, 12_412),
-        report("1", "CSV", ReportPeriodType.DAILY, today.minusDays(1), "Trgovina Kvadrat d.o.o.", "PM Ilica 12", 845)
+        report("3", "PDF", ReportType.MONTHLY, today.minusMonths(1), "Zagreb Retail Group d.o.o.", null, 184_320),
+        report("2", "CSV", ReportType.WEEKLY, today.minusWeeks(1), "Trgovina Kvadrat d.o.o.", null, 12_412),
+        report("1", "CSV", ReportType.DAILY, today.minusDays(1), "Trgovina Kvadrat d.o.o.", "PM Ilica 12", 845)
     )
 
     fun generate(request: ReportRequest): GeneratedReportItem =
@@ -52,7 +53,7 @@ object ReportsSampleData {
     private fun report(
         id: String,
         formatLabel: String,
-        type: ReportPeriodType,
+        type: ReportType,
         date: LocalDate,
         merchantName: String,
         outletName: String?,
@@ -61,7 +62,7 @@ object ReportsSampleData {
         id = id,
         formatLabel = formatLabel,
         type = type,
-        period = type.rangeContaining(date),
+        period = type.periodContaining(date),
         merchantName = merchantName,
         outletName = outletName,
         sizeBytes = sizeBytes
