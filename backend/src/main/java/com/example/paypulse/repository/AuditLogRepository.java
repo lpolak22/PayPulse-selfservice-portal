@@ -1,9 +1,9 @@
 package com.example.paypulse.repository;
 
 import com.example.paypulse.model.AuditLog;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.Repository;
 
-@Repository
-public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
+public interface AuditLogRepository extends Repository<AuditLog, Long> {
+
+    AuditLog save(AuditLog entry);
 }
