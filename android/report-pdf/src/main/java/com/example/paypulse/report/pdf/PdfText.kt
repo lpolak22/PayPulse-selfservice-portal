@@ -15,6 +15,7 @@ import java.util.Locale
 
 private const val VISIBLE_CARD_DIGITS = 4
 private const val MASKED_CARD_PREFIX = "**** "
+private const val VISIBLE_OUTLETS = 3
 
 internal object PdfText {
     private val croatian: Locale = Locale.forLanguageTag("hr-HR")
@@ -34,8 +35,12 @@ internal object PdfText {
     fun period(value: ReportPeriod): String =
         if (value.from == value.to) date(value.from) else "${date(value.from)} – ${date(value.to)}"
 
-    fun outlets(outlets: List<ReportOutlet>): String =
-        if (outlets.isEmpty()) "Sva prodajna mjesta" else outlets.joinToString { it.name }
+    fun outlets(outlets: List<ReportOutlet>): String {
+        if (outlets.isEmpty()) return "Sva prodajna mjesta"
+        val shown = outlets.take(VISIBLE_OUTLETS).joinToString { it.name }
+        val hidden = outlets.size - VISIBLE_OUTLETS
+        return if (hidden > 0) "$shown i još ${count(hidden)}" else shown
+    }
 
     fun reportType(type: ReportType): String = when (type) {
         ReportType.DAILY -> "Dnevni"

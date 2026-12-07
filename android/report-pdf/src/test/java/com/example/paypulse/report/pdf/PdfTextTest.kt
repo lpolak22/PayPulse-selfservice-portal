@@ -38,6 +38,14 @@ class PdfTextTest {
     }
 
     @Test
+    fun outlets_afterThreeNames_showsHowManyMore() {
+        val outlets = (1L..8L).map { ReportOutlet(it, "PM $it") }
+
+        assertEquals("PM 1, PM 2, PM 3", PdfText.outlets(outlets.take(3)))
+        assertEquals("PM 1, PM 2, PM 3 i još 5", PdfText.outlets(outlets))
+    }
+
+    @Test
     fun labels_areCroatianAndKeepUnknownCodes() {
         assertEquals("Mjesečni", PdfText.reportType(ReportType.MONTHLY))
         assertEquals("Tehnički storno", PdfText.transactionType("TECHNICAL_REVERSAL"))
