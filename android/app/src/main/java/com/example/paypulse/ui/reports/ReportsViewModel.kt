@@ -8,12 +8,16 @@ import com.example.paypulse.core.report.ReportFormat
 import com.example.paypulse.core.report.ReportFormats
 import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.data.AppContainer
+import com.example.paypulse.data.report.FakeReportRepository
 import com.example.paypulse.domain.dashboard.DashboardPeriod
 import com.example.paypulse.domain.merchant.MerchantRepository
 import com.example.paypulse.domain.outlet.OutletRepository
+import com.example.paypulse.domain.report.GeneratedReport
+import com.example.paypulse.domain.report.GenerationResult
+import com.example.paypulse.domain.report.ReportGenerator
+import com.example.paypulse.domain.report.ReportRepository
 import com.example.paypulse.domain.report.periodContaining
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,13 +26,12 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 
-private const val FAKE_GENERATION_DELAY_MS = 1_200L
-
 class ReportsViewModel(
     clock: Clock,
     private val merchantRepository: MerchantRepository,
     private val outletRepository: OutletRepository,
-    formats: List<ReportFormat>
+    reportRepository: ReportRepository,
+    private val formats: List<ReportFormat>
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -36,6 +39,8 @@ class ReportsViewModel(
     )
     val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
 
+    private val generator = ReportGenerator(reportRepository)
+    private val generatedReports = mutableMapOf<String, GeneratedReport>()
     private var merchantsJob: Job? = null
     private var outletsJob: Job? = null
     private var lastRequest: ReportRequest? = null
@@ -43,6 +48,8 @@ class ReportsViewModel(
     init {
         loadMerchants()
     }
+
+    fun generatedReport(id: String): GeneratedReport? = generatedReports[id]
 
     fun onEvent(event: ReportsEvent) {
         when (event) {
@@ -98,13 +105,26 @@ class ReportsViewModel(
     }
 
     private fun generate(request: ReportRequest) {
+        val format = formats.find { it.id == request.format.id } ?: return
         lastRequest = request
         _uiState.update { it.copy(generation = ReportGeneration.Generating) }
         viewModelScope.launch {
-            delay(FAKE_GENERATION_DELAY_MS)
-            val report = ReportsSampleData.generate(request)
-            _uiState.update { it.withGenerated(report) }
+            val result = generator.generate(request.toFilter(), format)
+            showResult(result, request)
         }
+    }
+
+    private fun showResult(result: GenerationResult, request: ReportRequest) {
+        when (result) {
+            is GenerationResult.Generated -> addGenerated(result.generated, request)
+            GenerationResult.NoData -> _uiState.update { it.copy(generation = ReportGeneration.NoData) }
+            GenerationResult.Failed -> _uiState.update { it.copy(generation = ReportGeneration.Failed) }
+        }
+    }
+
+    private fun addGenerated(generated: GeneratedReport, request: ReportRequest) {
+        generatedReports[generated.id] = generated
+        _uiState.update { it.withGenerated(request.toItem(generated)) }
     }
 
     companion object {
@@ -114,6 +134,7 @@ class ReportsViewModel(
                     clock = AppContainer.clock,
                     merchantRepository = AppContainer.merchantRepository,
                     outletRepository = AppContainer.outletRepository,
+                    reportRepository = FakeReportRepository(),
                     formats = ReportFormats.available()
                 )
             }

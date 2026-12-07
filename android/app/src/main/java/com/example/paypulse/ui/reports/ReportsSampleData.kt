@@ -3,15 +3,8 @@ package com.example.paypulse.ui.reports
 import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.domain.report.periodContaining
 import java.time.LocalDate
-import java.util.UUID
 
 object ReportsSampleData {
-    private val sizeByType = mapOf(
-        ReportType.DAILY to 845L,
-        ReportType.WEEKLY to 12_412L,
-        ReportType.MONTHLY to 184_320L
-    )
-
     val merchants = listOf(
         ReportFilterOption(id = 1, name = "Trgovina Kvadrat d.o.o."),
         ReportFilterOption(id = 2, name = "Zagreb Retail Group d.o.o.")
@@ -38,17 +31,6 @@ object ReportsSampleData {
         report("2", "CSV", ReportType.WEEKLY, today.minusWeeks(1), "Trgovina Kvadrat d.o.o.", null, 12_412),
         report("1", "CSV", ReportType.DAILY, today.minusDays(1), "Trgovina Kvadrat d.o.o.", "PM Ilica 12", 845)
     )
-
-    fun generate(request: ReportRequest): GeneratedReportItem =
-        GeneratedReportItem(
-            id = UUID.randomUUID().toString(),
-            formatLabel = request.format.label,
-            type = request.type,
-            period = request.period,
-            merchantName = request.merchant.name,
-            outletName = request.outlet?.name,
-            sizeBytes = sizeByType.getValue(request.type)
-        )
 
     private fun report(
         id: String,
