@@ -39,4 +39,10 @@
     <string name="reports_row_merchant_outlet">%1$s · %2$s</string>
     <string name="reports_row_size">Veličina: %1$s</string>
     <string name="reports_download">Preuzmi izvještaj: %1$s</string>
+
+    <string name="reports_preview_title">Pregled izvještaja</string>
+    <string name="reports_preview_back">Natrag</string>
+    <string name="reports_preview_format">Format: %1$s</string>
+    <string name="reports_preview_not_found_title">Izvještaj više nije dostupan</string>
+    <string name="reports_preview_not_found_body">Generiraj ga ponovno na ekranu Izvještaji.</string>
 </resources>

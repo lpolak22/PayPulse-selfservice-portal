@@ -17,6 +17,7 @@ import com.example.paypulse.domain.report.GenerationResult
 import com.example.paypulse.domain.report.ReportGenerator
 import com.example.paypulse.domain.report.ReportRepository
 import com.example.paypulse.domain.report.periodContaining
+import com.example.paypulse.ui.reports.preview.ReportPreviewUiState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +50,12 @@ class ReportsViewModel(
         loadMerchants()
     }
 
-    fun generatedReport(id: String): GeneratedReport? = generatedReports[id]
+    fun previewState(id: String): ReportPreviewUiState {
+        val generated = generatedReports[id] ?: return ReportPreviewUiState.NotFound
+        val item = _uiState.value.reports.find { it.id == id } ?: return ReportPreviewUiState.NotFound
+        val format = formats.find { it.id == generated.formatId } ?: return ReportPreviewUiState.NotFound
+        return ReportPreviewUiState.Found(item = item, report = generated.report, format = format)
+    }
 
     fun onEvent(event: ReportsEvent) {
         when (event) {
@@ -134,7 +140,7 @@ class ReportsViewModel(
                     clock = AppContainer.clock,
                     merchantRepository = AppContainer.merchantRepository,
                     outletRepository = AppContainer.outletRepository,
-                    reportRepository = FakeReportRepository(),
+                    reportRepository = FakeReportRepository(AppContainer.merchantRepository, AppContainer.outletRepository),
                     formats = ReportFormats.available()
                 )
             }
