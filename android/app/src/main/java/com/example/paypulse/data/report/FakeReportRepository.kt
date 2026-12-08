@@ -23,25 +23,20 @@ class FakeReportRepository(
 
     override suspend fun load(filter: ReportFilter): ReportResult {
         delay(FAKE_NETWORK_DELAY_MS)
-        val merchant = merchant(filter.merchantId) ?: return ReportResult.Failed
-        val outlets = outlets(filter) ?: return ReportResult.Failed
+        val merchant = when (val result = merchantRepository.details(filter.merchantId)) {
+            is MerchantDetailsResult.Success -> ReportMerchant(id = filter.merchantId, name = result.details.name)
+            is MerchantDetailsResult.Failure -> return ReportResult.Failed(result.error.toReportError())
+        }
+        val outlets = when (val result = outletRepository.search(outletQuery(filter))) {
+            is OutletResult.Success -> result.page.items
+                .filter { filter.allOutlets || it.id in filter.outletIds }
+                .map { ReportOutlet(id = it.id, name = it.name) }
+            is OutletResult.Failure -> return ReportResult.Failed(result.error.toReportError())
+        }
         if (outlets.isEmpty()) return ReportResult.NoData
         return ReportResult.Success(SampleReport.weekly.renamedFor(filter, merchant, outlets))
     }
 
-    private suspend fun merchant(id: Long): ReportMerchant? =
-        when (val result = merchantRepository.details(id)) {
-            is MerchantDetailsResult.Success -> ReportMerchant(id = id, name = result.details.name)
-            is MerchantDetailsResult.Failure -> null
-        }
-
-    private suspend fun outlets(filter: ReportFilter): List<ReportOutlet>? {
-        val query = OutletQuery(merchantId = filter.merchantId, pageSize = OUTLETS_PAGE_SIZE)
-        return when (val result = outletRepository.search(query)) {
-            is OutletResult.Success -> result.page.items
-                .filter { filter.allOutlets || it.id in filter.outletIds }
-                .map { ReportOutlet(id = it.id, name = it.name) }
-            is OutletResult.Failure -> null
-        }
-    }
+    private fun outletQuery(filter: ReportFilter) =
+        OutletQuery(merchantId = filter.merchantId, pageSize = OUTLETS_PAGE_SIZE)
 }

@@ -17,7 +17,7 @@ class ReportGenerator(
         when (val result = repository.load(filter)) {
             is ReportResult.Success -> export(result.report, format)
             ReportResult.NoData -> GenerationResult.NoData
-            ReportResult.Failed -> GenerationResult.Failed
+            is ReportResult.Failed -> GenerationResult.Failed
         }
 
     private suspend fun export(report: Report, format: ReportFormat): GenerationResult =
