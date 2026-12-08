@@ -1,6 +1,5 @@
 package com.example.paypulse.report.csv
 
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.paypulse.core.report.Report
@@ -15,7 +14,7 @@ class CsvReportFormat : ReportFormat {
 
     @Composable
     override fun Preview(report: Report, modifier: Modifier) {
-        BasicText(label, modifier)
+        CsvPreview(report, modifier)
     }
 
     override fun export(report: Report, output: OutputStream) {

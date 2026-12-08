@@ -58,7 +58,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(project(":report-fake"))
-    implementation(project(":report-csv"))
+    runtimeOnly(project(":report-csv"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
