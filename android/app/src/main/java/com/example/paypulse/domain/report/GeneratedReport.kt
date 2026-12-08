@@ -6,6 +6,7 @@ class GeneratedReport(
     val id: String,
     val report: Report,
     val formatId: String,
+    val fileName: String,
     val bytes: ByteArray
 ) {
     val sizeBytes: Long

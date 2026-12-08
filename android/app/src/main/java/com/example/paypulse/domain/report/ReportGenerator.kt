@@ -23,8 +23,14 @@ class ReportGenerator(
     private suspend fun export(report: Report, format: ReportFormat): GenerationResult =
         withContext(exportDispatcher) {
             try {
-                val bytes = format.exportToBytes(report)
-                GenerationResult.Generated(GeneratedReport(UUID.randomUUID().toString(), report, format.id, bytes))
+                val generated = GeneratedReport(
+                    id = UUID.randomUUID().toString(),
+                    report = report,
+                    formatId = format.id,
+                    fileName = report.header.fileName(format.fileExtension),
+                    bytes = format.exportToBytes(report)
+                )
+                GenerationResult.Generated(generated)
             } catch (error: Exception) {
                 GenerationResult.Failed
             }
