@@ -17,6 +17,7 @@ import java.io.File
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -28,8 +29,8 @@ class GeneratedReportStoreTest {
     private val now = Instant.parse("2026-12-08T15:00:00Z")
     private val bytes = "Datum i vrijeme;Iznos\r\n".toByteArray()
 
-    private fun store(directory: File = folder.root) =
-        GeneratedReportStore(directory, Clock.fixed(now, ZoneOffset.UTC), UnconfinedTestDispatcher())
+    private fun store(directory: File = folder.root, clock: Clock = Clock.fixed(now, ZoneOffset.UTC)) =
+        GeneratedReportStore(directory, clock, UnconfinedTestDispatcher())
 
     private fun details(fileName: String = "report_weekly_2026-11-23_2026-11-29.csv", outletName: String? = null) =
         ReportFileDetails(
@@ -99,8 +100,72 @@ class GeneratedReportStoreTest {
         assertNull(store.find(saved.id))
     }
 
+    @Test
+    fun list_isEmptyBeforeAnythingIsSaved() = runTest {
+        assertEquals(emptyList<Any>(), store(File(folder.root, "reports")).list())
+    }
+
+    @Test
+    fun list_returnsTheNewestReportFirst() = runTest {
+        val store = store(clock = MinuteClock(now))
+        val oldest = store.save(details(fileName = "report_daily_2026-12-01_2026-12-01.csv"), bytes)
+        val middle = store.save(details(fileName = "report_weekly_2026-11-23_2026-11-29.pdf"), bytes)
+        val newest = store.save(details(fileName = "report_monthly_2026-11-01_2026-11-30.csv"), bytes)
+
+        assertEquals(listOf(newest, middle, oldest), store.list())
+    }
+
+    @Test
+    fun list_isKeptAfterTheAppIsRestarted() = runTest {
+        val saved = store().save(details(outletName = "Konzum Ilica"), bytes)
+
+        val afterRestart = store().list()
+
+        assertEquals(listOf(saved), afterRestart)
+    }
+
+    @Test
+    fun list_hasEverythingTheGeneratedReportsListShows() = runTest {
+        store().save(details(outletName = "Konzum Ilica"), bytes)
+
+        val listed = store().list().single()
+
+        assertEquals("CSV", listed.details.formatLabel)
+        assertEquals(ReportType.WEEKLY, listed.details.type)
+        assertEquals(LocalDate.of(2026, 11, 23), listed.details.period.from)
+        assertEquals("Konzum d.d.", listed.details.merchantName)
+        assertEquals("Konzum Ilica", listed.details.outletName)
+        assertEquals(bytes.size.toLong(), listed.sizeBytes)
+    }
+
+    @Test
+    fun list_skipsAReportWithoutItsFile() = runTest {
+        val store = store()
+        val kept = store.save(details(), bytes)
+        val lost = store.save(details(), bytes)
+
+        store.file(lost).delete()
+
+        assertEquals(listOf(kept), store.list())
+    }
+
+    @Test
+    fun list_skipsAReportWithBrokenDetails() = runTest {
+        val store = store()
+        val kept = store.save(details(), bytes)
+        File(folder.root, "broken").apply { mkdirs() }.resolve("report.json").writeText("{not json")
+
+        assertEquals(listOf(kept), store.list())
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun fileNameWithAPath_isRejected() = runTest {
         store().save(details(fileName = "../report.csv"), bytes)
     }
+}
+
+private class MinuteClock(private var next: Instant) : Clock() {
+    override fun instant(): Instant = next.also { next = next.plusSeconds(60) }
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+    override fun withZone(zone: ZoneId): Clock = this
 }

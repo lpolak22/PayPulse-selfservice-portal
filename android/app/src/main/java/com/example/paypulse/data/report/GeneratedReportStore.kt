@@ -31,6 +31,13 @@ class GeneratedReportStore(
         readMetadata(reportDirectory(id))
     }
 
+    suspend fun list(): List<StoredReport> = withContext(ioDispatcher) {
+        directory.listFiles().orEmpty()
+            .filter { it.isDirectory }
+            .mapNotNull(::readMetadata)
+            .sortedByDescending { it.createdAt }
+    }
+
     fun file(report: StoredReport): File = File(reportDirectory(report.id), report.details.fileName)
 
     private fun writeMetadata(reportDirectory: File, report: StoredReport) {
