@@ -26,5 +26,6 @@ rootProject.name = "PayPulse"
 include(":app")
 include(":core")
 include(":report-fake")
+include(":report-pdf")
 include(":report-csv")
  
