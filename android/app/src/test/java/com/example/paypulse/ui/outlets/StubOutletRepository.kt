@@ -2,6 +2,8 @@ package com.example.paypulse.ui.outlets
 
 import com.example.paypulse.domain.outlet.Outlet
 import com.example.paypulse.domain.outlet.OutletCitiesResult
+import com.example.paypulse.domain.outlet.OutletDetailsResult
+import com.example.paypulse.domain.outlet.OutletError
 import com.example.paypulse.domain.outlet.OutletPage
 import com.example.paypulse.domain.outlet.OutletQuery
 import com.example.paypulse.domain.outlet.OutletRepository
@@ -29,6 +31,8 @@ class StubOutletRepository : OutletRepository {
         cityRequests += merchantId
         return citiesResult
     }
+
+    override suspend fun details(id: Long): OutletDetailsResult = OutletDetailsResult.Failure(OutletError.UNKNOWN)
 
     companion object {
         fun outlet(id: Long) = Outlet(
