@@ -186,6 +186,38 @@ class ReportApiTest extends ApiIntegrationTest {
     }
 
     @Test
+    void outletFilterWithoutTransactionsReturnsNoData() throws Exception {
+        long gamma = merchants.outlet(merchantId, "Gamma", MerchantFixtures.sourceId(), "Osijek", "ACTIVE");
+        terminalIn(gamma);
+
+        expectError(weekly().param("outletIds", String.valueOf(gamma)), 404, "NO_DATA");
+    }
+
+    @Test
+    void severalOutletIdsAreListedByNameAndCountedTogether() throws Exception {
+        ReportResponse all = report(weekly());
+
+        ReportResponse report = report(weekly().param("outletIds", beta + "," + alpha));
+
+        assertThat(report.header().outlets()).containsExactly(outlet(alpha, "Alpha"), outlet(beta, "Beta"));
+        assertThat(report.rows()).isEqualTo(all.rows());
+        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(5, 1, amount("150.00"), amount("5.00"), "EUR"));
+        assertThat(ids(report)).containsExactlyElementsOf(listedIds);
+    }
+
+    @Test
+    void otherMerchantOfTheSameOrganisationIsNotIncluded() throws Exception {
+        long otherMerchant = merchants.merchant(organisationId, "Other merchant");
+        transactions.add(sale(terminalIn(merchants.outlet(otherMerchant)), "2026-11-10T12:00", "999.00"));
+
+        ReportResponse report = report(weekly());
+
+        assertThat(report.header().outlets()).containsExactly(outlet(alpha, "Alpha"), outlet(beta, "Beta"));
+        assertThat(report.totals()).isEqualTo(new ReportTotalsResponse(5, 1, amount("150.00"), amount("5.00"), "EUR"));
+        assertThat(ids(report)).containsExactlyElementsOf(listedIds);
+    }
+
+    @Test
     void notCountedTransactionsAreListedButGiveNoRows() throws Exception {
         long outletId = merchants.outlet(merchants.merchant(organisationId, "Only not counted"));
         long terminalId = terminalIn(outletId);
