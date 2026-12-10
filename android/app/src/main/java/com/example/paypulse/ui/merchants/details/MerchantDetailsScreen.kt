@@ -30,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
 import com.example.paypulse.domain.merchant.MerchantDetails
 import com.example.paypulse.domain.merchant.MerchantDetailsError
+import com.example.paypulse.ui.components.Breadcrumb
+import com.example.paypulse.ui.components.BreadcrumbItem
 import com.example.paypulse.ui.components.StatusMessage
 
 @Composable
@@ -44,11 +46,7 @@ fun MerchantDetailsScreen(
         contentWindowInsets = WindowInsets.safeDrawing
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            MerchantBreadcrumb(
-                merchantName = state.details?.name,
-                onMerchantsClick = { onEvent(MerchantDetailsEvent.MerchantsClicked) },
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
+            MerchantBreadcrumb(merchantName = state.details?.name, onEvent = onEvent)
             Box(modifier = Modifier.weight(1f)) {
                 when (val content = state.content) {
                     MerchantDetailsContent.Loading -> MerchantDetailsSkeleton()
@@ -58,6 +56,17 @@ fun MerchantDetailsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun MerchantBreadcrumb(merchantName: String?, onEvent: (MerchantDetailsEvent) -> Unit) {
+    Breadcrumb(
+        items = listOfNotNull(
+            BreadcrumbItem(stringResource(R.string.merchants_title)) { onEvent(MerchantDetailsEvent.MerchantsClicked) },
+            merchantName?.let { BreadcrumbItem(it) }
+        ),
+        modifier = Modifier.padding(horizontal = 20.dp)
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

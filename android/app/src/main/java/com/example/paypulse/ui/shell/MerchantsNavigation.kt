@@ -20,22 +20,25 @@ internal fun NavGraphBuilder.merchantsDestinations(navController: NavHostControl
     }
     composable<ShellRoute.MerchantDetails>(
         deepLinks = listOf(navDeepLink<ShellRoute.MerchantDetails>(basePath = MERCHANT_DETAILS_LINK_BASE))
-    ) {
+    ) { entry ->
         MerchantDetailsRoute(
             navigation = MerchantDetailsNavigation(
                 onBackClick = { navController.navigateUp() },
                 onMerchantsClick = { navController.navigateBackToMerchants() },
-                onOutletClick = {},
+                onOutletClick = { id -> navController.navigateFrom(entry, ShellRoute.OutletDetails(id)) },
                 onTerminalClick = {},
                 onAllOutletsClick = { id, name -> navController.navigate(ShellRoute.MerchantOutlets(id, name)) }
             )
         )
     }
-    composable<ShellRoute.MerchantOutlets> {
-        OutletsRoute(onBack = { navController.navigateUp() }, onOutletClick = {})
+    composable<ShellRoute.MerchantOutlets> { entry ->
+        OutletsRoute(
+            onBack = { navController.navigateUp() },
+            onOutletClick = { id -> navController.navigateFrom(entry, ShellRoute.OutletDetails(id)) }
+        )
     }
 }
 
-private fun NavHostController.navigateBackToMerchants() {
+internal fun NavHostController.navigateBackToMerchants() {
     if (!popBackStack<ShellRoute.Merchants>(inclusive = false)) navigateToTopLevel(ShellRoute.Merchants)
 }
