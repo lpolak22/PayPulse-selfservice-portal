@@ -32,6 +32,7 @@ import com.example.paypulse.data.report.ApiReportRepository
 import com.example.paypulse.data.report.GeneratedReportStore
 import com.example.paypulse.data.report.MediaStoreDownloadsWriter
 import com.example.paypulse.data.report.ReportDownloadSaver
+import com.example.paypulse.data.report.ReportSharer
 import com.example.paypulse.data.security.KeystoreCipher
 import com.example.paypulse.data.terminal.ApiTerminalRepository
 import com.example.paypulse.data.transaction.ApiTransactionDetailsRepository
@@ -115,4 +116,5 @@ object AppContainer {
     val reportDownloadSaver: ReportDownloadSaver by lazy {
         ReportDownloadSaver(generatedReportStore, MediaStoreDownloadsWriter(applicationContext.contentResolver))
     }
+    val reportSharer: ReportSharer by lazy { ReportSharer(applicationContext, generatedReportStore) }
 }
