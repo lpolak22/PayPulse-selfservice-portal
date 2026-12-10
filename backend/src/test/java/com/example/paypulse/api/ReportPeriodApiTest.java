@@ -133,8 +133,83 @@ class ReportPeriodApiTest extends ApiIntegrationTest {
         assertThat(ids(report)).containsExactly(firstSecond, lastSecond);
     }
 
+    @Test
+    void dailyMarchClockChangeDayHas23HoursOfTransactions() throws Exception {
+        addMarchClockChangeSales();
+
+        ReportResponse report = report(ReportType.DAILY, "2026-03-28", "2026-03-30");
+
+        assertThat(report.rows()).containsExactly(
+                row("2026-03-28", "2026-03-28", 1, "1.00"),
+                row("2026-03-29", "2026-03-29", 4, "30.00"),
+                row("2026-03-30", "2026-03-30", 1, "32.00"));
+        assertThat(report.totals()).isEqualTo(totals(6, "63.00"));
+    }
+
+    @Test
+    void dailyOctoberClockChangeDayHas25HoursOfTransactions() throws Exception {
+        addOctoberClockChangeSales();
+
+        ReportResponse report = report(ReportType.DAILY, "2026-10-24", "2026-10-26");
+
+        assertThat(report.rows()).containsExactly(
+                row("2026-10-24", "2026-10-24", 1, "1.00"),
+                row("2026-10-25", "2026-10-25", 4, "30.00"),
+                row("2026-10-26", "2026-10-26", 1, "32.00"));
+        assertThat(report.totals()).isEqualTo(totals(6, "63.00"));
+    }
+
+    @Test
+    void weeklyMarchClockChangeWeekHasCorrectTotals() throws Exception {
+        addMarchClockChangeSales();
+
+        ReportResponse report = report(ReportType.WEEKLY, "2026-03-28", "2026-03-30");
+
+        assertThat(report.rows()).containsExactly(
+                row("2026-03-23", "2026-03-29", 5, "31.00"),
+                row("2026-03-30", "2026-04-05", 1, "32.00"));
+        assertThat(report.totals()).isEqualTo(totals(6, "63.00"));
+    }
+
+    @Test
+    void weeklyOctoberClockChangeWeekHasCorrectTotals() throws Exception {
+        addOctoberClockChangeSales();
+
+        ReportResponse report = report(ReportType.WEEKLY, "2026-10-24", "2026-10-26");
+
+        assertThat(report.rows()).containsExactly(
+                row("2026-10-19", "2026-10-25", 5, "31.00"),
+                row("2026-10-26", "2026-11-01", 1, "32.00"));
+        assertThat(report.totals()).isEqualTo(totals(6, "63.00"));
+    }
+
+    private void addMarchClockChangeSales() {
+        saleAtUtc("2026-03-28T22:59:59Z", "1.00");
+        saleAtUtc("2026-03-28T23:00:00Z", "2.00");
+        saleAtUtc("2026-03-29T00:59:59Z", "4.00");
+        saleAtUtc("2026-03-29T01:00:00Z", "8.00");
+        saleAtUtc("2026-03-29T21:59:59Z", "16.00");
+        saleAtUtc("2026-03-29T22:00:00Z", "32.00");
+    }
+
+    private void addOctoberClockChangeSales() {
+        saleAtUtc("2026-10-24T21:59:59Z", "1.00");
+        saleAtUtc("2026-10-24T22:00:00Z", "2.00");
+        saleAtUtc("2026-10-25T00:30:00Z", "4.00");
+        saleAtUtc("2026-10-25T01:30:00Z", "8.00");
+        saleAtUtc("2026-10-25T22:59:59Z", "16.00");
+        saleAtUtc("2026-10-25T23:00:00Z", "32.00");
+    }
+
     private long saleAtZagrebTime(String zagrebTime, String amount) {
-        Instant at = LocalDateTime.parse(zagrebTime).atZone(ZAGREB).toInstant();
+        return sale(LocalDateTime.parse(zagrebTime).atZone(ZAGREB).toInstant(), amount);
+    }
+
+    private long saleAtUtc(String utcInstant, String amount) {
+        return sale(Instant.parse(utcInstant), amount);
+    }
+
+    private long sale(Instant at, String amount) {
         return transactions.add(TestTransaction.approvedEurSale(alphaTerminal, acquirer, at, amount));
     }
 
