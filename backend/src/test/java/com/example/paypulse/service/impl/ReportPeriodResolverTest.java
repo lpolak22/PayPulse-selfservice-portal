@@ -9,6 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -109,6 +110,62 @@ class ReportPeriodResolverTest {
 
         assertThat(period.start()).isEqualTo(Instant.parse("2026-11-01T23:00:00Z"));
         assertThat(period.end()).isEqualTo(Instant.parse("2026-11-29T23:00:00Z"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"Sunday ends the week, 2026-11-01, 2026-10-26, 2026-11-01",
+            "Monday starts the week, 2026-11-02, 2026-11-02, 2026-11-08"})
+    void weeklyStartsOnMondayAndEndsOnSunday(String label, LocalDate day, LocalDate start, LocalDate end) {
+        ReportPeriod period = resolver.resolve(ReportType.WEEKLY, day, day);
+
+        assertThat(period).isEqualTo(new ReportPeriod(start, end));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"Monday 29.12.2025, 2025-12-29", "Wednesday 31.12.2025, 2025-12-31",
+            "Thursday 01.01.2026, 2026-01-01", "Sunday 04.01.2026, 2026-01-04"})
+    void weekCrossingTheYearIsOneWeek(String label, LocalDate day) {
+        ReportPeriod period = resolver.resolve(ReportType.WEEKLY, day, day);
+
+        assertThat(period).isEqualTo(new ReportPeriod(day("2025-12-29"), day("2026-01-04")));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"leap year 2028, 2028-02-10, 2028-02-29", "non-leap year 2026, 2026-02-10, 2026-02-28"})
+    void monthlyFebruaryEndsOnItsLastDay(String label, LocalDate day, LocalDate lastDay) {
+        ReportPeriod period = resolver.resolve(ReportType.MONTHLY, day, day);
+
+        assertThat(period).isEqualTo(new ReportPeriod(day.withDayOfMonth(1), lastDay));
+    }
+
+    @Test
+    void leapFebruaryEndsAtZagrebMidnightAfterThe29th() {
+        ReportPeriod period = new ReportPeriod(day("2028-02-01"), day("2028-02-29"));
+
+        assertThat(period.start()).isEqualTo(Instant.parse("2028-01-31T23:00:00Z"));
+        assertThat(period.end()).isEqualTo(Instant.parse("2028-02-29T23:00:00Z"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"DST March 23-hour day, 2026-03-29, 2026-03-28T23:00:00Z, 2026-03-29T22:00:00Z, 23",
+            "DST October 25-hour day, 2026-10-25, 2026-10-24T22:00:00Z, 2026-10-25T23:00:00Z, 25"})
+    void clockChangeDaysLast23And25Hours(String label, LocalDate day, Instant start, Instant end, long hours) {
+        ReportPeriod period = resolver.resolve(ReportType.DAILY, day, day);
+
+        assertThat(period.start()).isEqualTo(start);
+        assertThat(period.end()).isEqualTo(end);
+        assertThat(Duration.between(period.start(), period.end())).isEqualTo(Duration.ofHours(hours));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"DST March week, 2026-03-25, 2026-03-22T23:00:00Z, 2026-03-29T22:00:00Z, 167",
+            "DST October week, 2026-10-21, 2026-10-18T22:00:00Z, 2026-10-25T23:00:00Z, 169"})
+    void clockChangeWeeksLast167And169Hours(String label, LocalDate day, Instant start, Instant end, long hours) {
+        ReportPeriod period = resolver.resolve(ReportType.WEEKLY, day, day);
+
+        assertThat(period.start()).isEqualTo(start);
+        assertThat(period.end()).isEqualTo(end);
+        assertThat(Duration.between(period.start(), period.end())).isEqualTo(Duration.ofHours(hours));
     }
 
     private void expectError(ReportType type, LocalDate from, LocalDate to, ErrorCode code) {
