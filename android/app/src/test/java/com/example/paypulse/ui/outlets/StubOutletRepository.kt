@@ -32,7 +32,18 @@ class StubOutletRepository : OutletRepository {
         return citiesResult
     }
 
-    override suspend fun details(id: Long): OutletDetailsResult = OutletDetailsResult.Failure(OutletError.UNKNOWN)
+    val detailsRequests = mutableListOf<Long>()
+    private val queuedDetails = ArrayDeque<OutletDetailsResult>()
+    var defaultDetailsResult: OutletDetailsResult = OutletDetailsResult.Failure(OutletError.UNKNOWN)
+
+    fun enqueueDetails(vararg results: OutletDetailsResult) {
+        queuedDetails.addAll(results)
+    }
+
+    override suspend fun details(id: Long): OutletDetailsResult {
+        detailsRequests += id
+        return queuedDetails.removeFirstOrNull() ?: defaultDetailsResult
+    }
 
     companion object {
         fun outlet(id: Long) = Outlet(
