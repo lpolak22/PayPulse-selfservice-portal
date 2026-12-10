@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="report_saved_to_downloads">Spremljeno u Preuzimanja: %1$s</string>
+    <string name="report_save_failed">Spremanje nije uspjelo. Pokušaj ponovno.</string>
+    <string name="report_share_title">Podijeli izvještaj</string>
+</resources>

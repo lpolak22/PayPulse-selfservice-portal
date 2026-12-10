@@ -29,6 +29,10 @@ import com.example.paypulse.data.remote.createOkHttpClient
 import com.example.paypulse.data.remote.createRetrofit
 import com.example.paypulse.data.remote.withTokenAuthentication
 import com.example.paypulse.data.report.ApiReportRepository
+import com.example.paypulse.data.report.GeneratedReportStore
+import com.example.paypulse.data.report.MediaStoreDownloadsWriter
+import com.example.paypulse.data.report.ReportDownloadSaver
+import com.example.paypulse.data.report.ReportSharer
 import com.example.paypulse.data.security.KeystoreCipher
 import com.example.paypulse.data.terminal.ApiTerminalRepository
 import com.example.paypulse.data.transaction.ApiTransactionDetailsRepository
@@ -49,6 +53,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.create
+import java.io.File
 import java.time.Clock
 
 object AppContainer {
@@ -105,4 +110,11 @@ object AppContainer {
     val outletRepository: OutletRepository by lazy { ApiOutletRepository(outletApi) }
     val terminalRepository: TerminalRepository by lazy { ApiTerminalRepository(terminalApi) }
     val reportRepository: ReportRepository by lazy { ApiReportRepository(reportApi, errorResponseParser) }
+    val generatedReportStore: GeneratedReportStore by lazy {
+        GeneratedReportStore(File(applicationContext.filesDir, "reports"), clock)
+    }
+    val reportDownloadSaver: ReportDownloadSaver by lazy {
+        ReportDownloadSaver(generatedReportStore, MediaStoreDownloadsWriter(applicationContext.contentResolver))
+    }
+    val reportSharer: ReportSharer by lazy { ReportSharer(applicationContext, generatedReportStore) }
 }
