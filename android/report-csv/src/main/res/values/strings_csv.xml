@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="csv_preview_transactions">Transakcije (%1$d)</string>
+    <string name="csv_preview_summary">Sažetak</string>
+    <string name="csv_preview_more">Prikazano prvih %1$d od %2$d transakcija. Datoteka sadrži sve.</string>
+    <string name="csv_preview_no_transactions">Nema transakcija za odabrano razdoblje.</string>
+</resources>
