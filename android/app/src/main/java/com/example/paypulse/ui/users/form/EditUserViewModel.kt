@@ -9,6 +9,7 @@ import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.user.UserDraft
 import com.example.paypulse.domain.user.UserDraftValidator
 import com.example.paypulse.domain.user.UserField
+import com.example.paypulse.domain.user.UserNotFoundException
 import com.example.paypulse.domain.user.UserRepository
 import com.example.paypulse.domain.user.UserRole
 import com.example.paypulse.domain.user.UserStatus
@@ -48,6 +49,11 @@ class EditUserViewModel(
         }
     }
 
+    fun onRetry() {
+        _uiState.update { it.copy(isLoading = true, loadFailed = false) }
+        load()
+    }
+
     fun onDeleteClick() = _uiState.update { it.copy(dialog = EditUserDialog.DELETE) }
 
     fun onDialogDismiss() = _uiState.update { it.copy(dialog = null) }
@@ -81,8 +87,10 @@ class EditUserViewModel(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: UserNotFoundException) {
                 _uiState.update { it.copy(isLoading = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, loadFailed = true) }
             }
         }
     }

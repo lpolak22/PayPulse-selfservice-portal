@@ -24,6 +24,7 @@ fun UsersListRoute(
         onAddUser = onAddUser,
         onUserClick = onUserClick,
         onMenuClick = onMenuClick,
+        onRetry = viewModel::onRetry,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     )
 }
