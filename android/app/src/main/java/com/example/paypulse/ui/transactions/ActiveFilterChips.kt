@@ -60,5 +60,6 @@ private fun activeFilterLabel(filter: ActiveFilter): String = when (filter) {
     )
     is ActiveFilter.AuthCode -> stringResource(R.string.transactions_filter_auth_code, filter.value)
     is ActiveFilter.Rrn -> stringResource(R.string.transactions_filter_rrn, filter.value)
+    is ActiveFilter.Outlet -> stringResource(R.string.transactions_filter_outlet, filter.outlet.name)
     is FilterOption -> stringResource(filter.label())
 }

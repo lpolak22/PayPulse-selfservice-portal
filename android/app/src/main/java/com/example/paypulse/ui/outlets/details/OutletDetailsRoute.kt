@@ -14,7 +14,8 @@ class OutletDetailsNavigation(
     val onBackClick: () -> Unit,
     val onMerchantsClick: () -> Unit,
     val onMerchantClick: (Long) -> Unit,
-    val onTerminalClick: (Long) -> Unit
+    val onTerminalClick: (Long) -> Unit,
+    val onTransactionsClick: (Long, String) -> Unit
 )
 
 @Composable
@@ -35,6 +36,7 @@ fun OutletDetailsRoute(
                 OutletDetailsEvent.MerchantsClicked -> currentNavigation.onMerchantsClick()
                 is OutletDetailsEvent.MerchantClicked -> currentNavigation.onMerchantClick(event.id)
                 is OutletDetailsEvent.TerminalClicked -> currentNavigation.onTerminalClick(event.id)
+                is OutletDetailsEvent.TransactionsClicked -> currentNavigation.onTransactionsClick(event.id, event.name)
                 is OutletDetailsEvent.ContactClicked -> openContact(event.link)
                 OutletDetailsEvent.Retry -> viewModel.onRetry()
             }

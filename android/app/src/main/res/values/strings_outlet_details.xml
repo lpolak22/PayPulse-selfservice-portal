@@ -21,6 +21,8 @@
     <string name="outlet_details_send_email">Pošalji e-poštu</string>
     <string name="outlet_details_no_contact_app">Na uređaju nema aplikacije koja to može otvoriti.</string>
 
+    <string name="outlet_details_transactions">Transakcije ovog mjesta</string>
+
     <string name="outlet_details_no_terminals_title">Nema terminala</string>
     <string name="outlet_details_no_terminals_body">Ovom prodajnom mjestu nije dodijeljen nijedan terminal.</string>
 

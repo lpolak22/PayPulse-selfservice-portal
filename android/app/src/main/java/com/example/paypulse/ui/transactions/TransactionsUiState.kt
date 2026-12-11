@@ -15,6 +15,9 @@ data class TransactionsUiState(
 ) {
     val activeFilterCount: Int
         get() = activeFilters.size
+
+    val canClearFilters: Boolean
+        get() = activeFilters.isNotEmpty()
 }
 
 sealed interface TransactionsContent {

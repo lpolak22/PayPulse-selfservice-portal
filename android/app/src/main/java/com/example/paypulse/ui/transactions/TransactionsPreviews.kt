@@ -7,6 +7,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.example.paypulse.domain.dashboard.CardBrand
 import com.example.paypulse.domain.dashboard.DateRange
 import com.example.paypulse.domain.dashboard.TransactionStatus
+import com.example.paypulse.domain.transaction.OutletFilter
 import com.example.paypulse.domain.transaction.SalesChannel
 import com.example.paypulse.domain.transaction.Transaction
 import com.example.paypulse.domain.transaction.TransactionError
@@ -57,11 +58,15 @@ private fun previewTransaction(
     rrn = "61531234567$id"
 )
 
-private fun loadedState(sort: TransactionSort = TransactionSort.NEWEST_FIRST, paging: PagingStatus = PagingStatus.IDLE) =
+private fun loadedState(
+    sort: TransactionSort = TransactionSort.NEWEST_FIRST,
+    paging: PagingStatus = PagingStatus.IDLE,
+    filters: TransactionFilters = previewFilters
+) =
     TransactionsUiState(
-        filters = previewFilters,
+        filters = filters,
         sort = sort,
-        activeFilters = previewFilters.activeFilters(previewDefaultRange),
+        activeFilters = filters.activeFilters(previewDefaultRange),
         content = TransactionsContent.Loaded(
             items = previewTransactions.toListItems(sort, previewToday),
             total = 128,
@@ -69,12 +74,18 @@ private fun loadedState(sort: TransactionSort = TransactionSort.NEWEST_FIRST, pa
         )
     )
 
-private fun stateWith(content: TransactionsContent) =
-    TransactionsUiState(filters = TransactionFilters(previewDefaultRange), content = content)
+private fun stateWith(content: TransactionsContent, filters: TransactionFilters = TransactionFilters(previewDefaultRange)) =
+    TransactionsUiState(filters = filters, activeFilters = filters.activeFilters(previewDefaultRange), content = content)
 
 @PreviewLightDark
 @Composable
 private fun TransactionsFilledPreview() = TransactionsPreview(loadedState())
+
+@PreviewLightDark
+@Composable
+private fun TransactionsOutletFilterPreview() = TransactionsPreview(
+    loadedState(filters = TransactionFilters(previewDefaultRange, outlet = OutletFilter(id = 11, name = "Zagreb Centar")))
+)
 
 @PreviewLightDark
 @Composable
@@ -94,6 +105,11 @@ private fun TransactionsEmptyPreview() = TransactionsPreview(stateWith(Transacti
 
 @PreviewLightDark
 @Composable
+private fun TransactionsEmptyWithFiltersPreview() =
+    TransactionsPreview(stateWith(TransactionsContent.Empty, filters = previewFilters))
+
+@PreviewLightDark
+@Composable
 private fun TransactionsErrorPreview() =
     TransactionsPreview(stateWith(TransactionsContent.Error(TransactionError.NETWORK)))
 
@@ -104,7 +120,14 @@ private fun TransactionsInvalidFilterPreview() =
 
 @Preview(name = "Filters open", heightDp = 1300)
 @Composable
-private fun TransactionsFiltersOpenPreview() {
+private fun TransactionsFiltersOpenPreview() = FilterSheetPreview()
+
+@Preview(name = "Filters open, short screen", heightDp = 600)
+@Composable
+private fun TransactionsFiltersShortScreenPreview() = FilterSheetPreview()
+
+@Composable
+private fun FilterSheetPreview() {
     PayPulseTheme {
         Surface {
             TransactionFilterSheetContent(

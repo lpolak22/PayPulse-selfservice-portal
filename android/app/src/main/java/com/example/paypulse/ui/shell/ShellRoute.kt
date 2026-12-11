@@ -10,6 +10,7 @@ sealed interface ShellRoute {
     @Serializable data class OutletDetails(val id: Long) : ShellRoute
     @Serializable data object Terminals : ShellRoute
     @Serializable data object Transactions : ShellRoute
+    @Serializable data class OutletTransactions(val outletId: Long, val outletName: String) : ShellRoute
     @Serializable data class TransactionDetails(val id: Long) : ShellRoute
     @Serializable data object Reports : ShellRoute
     @Serializable data object Users : ShellRoute

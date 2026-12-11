@@ -18,6 +18,7 @@ interface TransactionApi {
         @Query("salesChannel") salesChannel: List<String>,
         @Query("authCode") authCode: String?,
         @Query("rrn") rrn: String?,
+        @Query("outletId") outletId: Long?,
         @Query("sort") sort: String,
         @Query("direction") direction: String,
         @Query("page") page: Int,

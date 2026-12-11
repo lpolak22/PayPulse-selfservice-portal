@@ -3,6 +3,7 @@ package com.example.paypulse.ui.transactions
 import com.example.paypulse.domain.dashboard.CardBrand
 import com.example.paypulse.domain.dashboard.DateRange
 import com.example.paypulse.domain.dashboard.TransactionStatus
+import com.example.paypulse.domain.transaction.OutletFilter
 import com.example.paypulse.domain.transaction.SalesChannel
 import com.example.paypulse.domain.transaction.TransactionFilters
 import com.example.paypulse.domain.transaction.TransactionSort
@@ -29,6 +30,8 @@ private data class SavedTransactionsState(
     val salesChannels: List<String> = emptyList(),
     val authCode: String? = null,
     val rrn: String? = null,
+    val outletId: Long? = null,
+    val outletName: String? = null,
     val sort: String,
     val searchText: String = ""
 )
@@ -45,6 +48,8 @@ fun encodeTransactionsState(filters: TransactionFilters, sort: TransactionSort, 
             salesChannels = filters.salesChannels.map { it.name },
             authCode = filters.authCode,
             rrn = filters.rrn,
+            outletId = filters.outlet?.id,
+            outletName = filters.outlet?.name,
             sort = sort.name,
             searchText = searchText
         )
@@ -68,11 +73,15 @@ private fun SavedTransactionsState.toRestoredState(): RestoredTransactionsState 
         cardBrands = cardBrands.toEnumSet<CardBrand>(),
         salesChannels = salesChannels.toEnumSet<SalesChannel>(),
         authCode = authCode,
-        rrn = rrn
+        rrn = rrn,
+        outlet = savedOutlet()
     ),
     sort = TransactionSort.entries.firstOrNull { it.name == sort } ?: TransactionSort.DEFAULT,
     searchText = searchText
 )
+
+private fun SavedTransactionsState.savedOutlet(): OutletFilter? =
+    outletId?.let { id -> outletName?.let { name -> OutletFilter(id, name) } }
 
 private inline fun <reified T : Enum<T>> List<String>.toEnumSet(): Set<T> =
     mapNotNull { name -> enumValues<T>().firstOrNull { it.name == name } }.toSet()

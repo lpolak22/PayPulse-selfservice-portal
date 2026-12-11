@@ -4,16 +4,25 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +51,7 @@ internal fun OutletDetailsContent(details: OutletDetails, onEvent: (OutletDetail
         item(key = "header") { OutletHeader(details = details) }
         item(key = "info") { InfoSection(details = details) }
         item(key = "contact") { ContactSection(details = details, onEvent = onEvent) }
+        item(key = "transactions") { TransactionsButton(details = details, onEvent = onEvent) }
         item(key = "terminals-title") { TerminalsTitle(count = details.terminals.size) }
         terminalItems(terminals = details.terminals, onEvent = onEvent)
     }
@@ -98,6 +108,24 @@ private fun ContactSection(details: OutletDetails, onEvent: (OutletDetailsEvent)
         ),
         modifier = SectionSpacing
     )
+}
+
+@Composable
+private fun TransactionsButton(details: OutletDetails, onEvent: (OutletDetailsEvent) -> Unit) {
+    OutlinedButton(
+        onClick = { onEvent(OutletDetailsEvent.TransactionsClicked(details.id, details.name)) },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_swap_horiz),
+            contentDescription = null,
+            modifier = Modifier.size(ButtonDefaults.IconSize)
+        )
+        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+        Text(text = stringResource(R.string.outlet_details_transactions))
+    }
 }
 
 @Composable

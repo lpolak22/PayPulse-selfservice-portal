@@ -3,6 +3,7 @@ package com.example.paypulse.ui.transactions
 import com.example.paypulse.domain.dashboard.CardBrand
 import com.example.paypulse.domain.dashboard.DateRange
 import com.example.paypulse.domain.dashboard.TransactionStatus
+import com.example.paypulse.domain.transaction.OutletFilter
 import com.example.paypulse.domain.transaction.SalesChannel
 import com.example.paypulse.domain.transaction.TransactionFilters
 import com.example.paypulse.domain.transaction.TransactionType
@@ -11,6 +12,7 @@ sealed interface ActiveFilter {
     data class Dates(val range: DateRange) : ActiveFilter
     data class AuthCode(val value: String) : ActiveFilter
     data class Rrn(val value: String) : ActiveFilter
+    data class Outlet(val outlet: OutletFilter) : ActiveFilter
 }
 
 sealed interface FilterOption : ActiveFilter {
@@ -26,6 +28,7 @@ val brandOptions: List<FilterOption> = (CardBrand.entries - CardBrand.OTHER).map
 val channelOptions: List<FilterOption> = SalesChannel.entries.map { FilterOption.Channel(it) }
 
 fun TransactionFilters.activeFilters(defaultRange: DateRange): List<ActiveFilter> = buildList {
+    outlet?.let { add(ActiveFilter.Outlet(it)) }
     if (dateRange != defaultRange) add(ActiveFilter.Dates(dateRange))
     statuses.forEach { add(FilterOption.Status(it)) }
     types.forEach { add(FilterOption.Type(it)) }
@@ -53,6 +56,7 @@ fun TransactionFilters.without(filter: ActiveFilter, defaultRange: DateRange): T
     is ActiveFilter.Dates -> copy(dateRange = defaultRange)
     is ActiveFilter.AuthCode -> copy(authCode = null)
     is ActiveFilter.Rrn -> copy(rrn = null)
+    is ActiveFilter.Outlet -> copy(outlet = null)
     is FilterOption -> if (isSelected(filter)) toggle(filter) else this
 }
 

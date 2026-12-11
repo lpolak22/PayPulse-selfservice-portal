@@ -8,6 +8,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.paypulse.domain.transaction.OutletFilter
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.ui.dashboard.DashboardRoute
 import com.example.paypulse.ui.terminals.TerminalsRoute
@@ -36,6 +37,7 @@ fun AppShellNavHost(
             TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = {})
         }
         transactionDestinations(navController, onMenuClick)
+        outletTransactionsDestination(navController, onMenuClick)
         comingSoon<ShellRoute.Reports>(DrawerItem.REPORTS, onMenuClick)
         composable<ShellRoute.Users> {
             UserManagementNavHost(currentUserRole = user.role, onMenuClick = onMenuClick)
@@ -59,6 +61,17 @@ private fun NavGraphBuilder.transactionDestinations(navController: NavHostContro
             onBackClick = { navController.popFrom(entry) },
             onTerminalClick = {},
             onOutletClick = {}
+        )
+    }
+}
+
+private fun NavGraphBuilder.outletTransactionsDestination(navController: NavHostController, onMenuClick: () -> Unit) {
+    composable<ShellRoute.OutletTransactions> { entry ->
+        val route = entry.toRoute<ShellRoute.OutletTransactions>()
+        TransactionsRoute(
+            onMenuClick = onMenuClick,
+            onTransactionClick = { id -> navController.navigateFrom(entry, ShellRoute.TransactionDetails(id)) },
+            initialOutlet = OutletFilter(id = route.outletId, name = route.outletName)
         )
     }
 }

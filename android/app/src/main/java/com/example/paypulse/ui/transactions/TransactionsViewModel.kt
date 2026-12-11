@@ -2,12 +2,14 @@ package com.example.paypulse.ui.transactions
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.dashboard.DashboardPeriod
+import com.example.paypulse.domain.transaction.OutletFilter
 import com.example.paypulse.domain.transaction.Transaction
 import com.example.paypulse.domain.transaction.TransactionError
 import com.example.paypulse.domain.transaction.TransactionFilters
@@ -31,7 +33,8 @@ private const val STATE_KEY = "transactions_state"
 class TransactionsViewModel(
     private val repository: TransactionRepository,
     private val clock: Clock,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val initialOutlet: OutletFilter? = null
 ) : ViewModel() {
 
     private val defaultRange = DashboardPeriod.LAST_7_DAYS.toDateRange(clock)
@@ -76,7 +79,7 @@ class TransactionsViewModel(
 
     private fun initialState(): TransactionsUiState {
         val restored = savedStateHandle.get<String>(STATE_KEY)?.let(::decodeTransactionsState)
-        val filters = restored?.filters ?: TransactionFilters(defaultRange)
+        val filters = restored?.filters ?: TransactionFilters(defaultRange, outlet = initialOutlet)
         return TransactionsUiState(
             filters = filters,
             sort = restored?.sort ?: TransactionSort.DEFAULT,
@@ -195,9 +198,14 @@ class TransactionsViewModel(
     private fun today(): LocalDate = LocalDate.now(clock.withZone(DashboardPeriod.ZONE))
 
     companion object {
-        val Factory = viewModelFactory {
+        fun factory(initialOutlet: OutletFilter?): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                TransactionsViewModel(AppContainer.transactionRepository, AppContainer.clock, createSavedStateHandle())
+                TransactionsViewModel(
+                    repository = AppContainer.transactionRepository,
+                    clock = AppContainer.clock,
+                    savedStateHandle = createSavedStateHandle(),
+                    initialOutlet = initialOutlet
+                )
             }
         }
     }
