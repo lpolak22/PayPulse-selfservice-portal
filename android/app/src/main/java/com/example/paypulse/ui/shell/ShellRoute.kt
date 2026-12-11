@@ -11,6 +11,7 @@ sealed interface ShellRoute {
     @Serializable data object Transactions : ShellRoute
     @Serializable data class TransactionDetails(val id: Long) : ShellRoute
     @Serializable data object Reports : ShellRoute
+    @Serializable data class ReportPreview(val id: String) : ShellRoute
     @Serializable data object Users : ShellRoute
     @Serializable data object Info : ShellRoute
     @Serializable data object Support : ShellRoute

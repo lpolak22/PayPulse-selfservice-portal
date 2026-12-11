@@ -35,7 +35,7 @@ fun AppShellNavHost(
             TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = {})
         }
         transactionDestinations(navController, onMenuClick)
-        comingSoon<ShellRoute.Reports>(DrawerItem.REPORTS, onMenuClick)
+        reportsDestinations(navController = navController, onMenuClick = onMenuClick)
         composable<ShellRoute.Users> {
             UserManagementNavHost(currentUserRole = user.role, onMenuClick = onMenuClick)
         }

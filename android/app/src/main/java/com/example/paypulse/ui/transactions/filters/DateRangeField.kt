@@ -14,7 +14,6 @@ import androidx.compose.material3.DateRangePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDateRangePickerState
@@ -28,10 +27,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.paypulse.R
 import com.example.paypulse.domain.dashboard.DateRange
+import com.example.paypulse.ui.components.UpToToday
+import com.example.paypulse.ui.components.toPickerDate
+import com.example.paypulse.ui.components.toPickerMillis
 import com.example.paypulse.ui.transactions.TransactionDateFormat
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 private const val SELECTABLE_YEARS_BACK = 2
 
@@ -89,8 +89,8 @@ private fun DateRangeDialog(
     onDismiss: () -> Unit
 ) {
     val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = range.from.toUtcMillis(),
-        initialSelectedEndDateMillis = range.to.toUtcMillis(),
+        initialSelectedStartDateMillis = range.from.toPickerMillis(),
+        initialSelectedEndDateMillis = range.to.toPickerMillis(),
         yearRange = (today.year - SELECTABLE_YEARS_BACK)..today.year,
         selectableDates = UpToToday(today)
     )
@@ -117,21 +117,8 @@ private fun PickerTitle() {
     )
 }
 
-private class UpToToday(today: LocalDate) : SelectableDates {
-    private val lastSelectableMillis = today.toUtcMillis()
-    private val lastSelectableYear = today.year
-
-    override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis <= lastSelectableMillis
-
-    override fun isSelectableYear(year: Int): Boolean = year <= lastSelectableYear
-}
-
 private fun DateRangePickerState.toDateRange(): DateRange? {
     val start = selectedStartDateMillis ?: return null
     val end = selectedEndDateMillis ?: return null
-    return DateRange(from = start.toUtcDate(), to = end.toUtcDate())
+    return DateRange(from = start.toPickerDate(), to = end.toPickerDate())
 }
-
-private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
