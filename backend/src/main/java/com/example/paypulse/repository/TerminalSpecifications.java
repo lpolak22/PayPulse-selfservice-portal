@@ -34,6 +34,10 @@ public final class TerminalSpecifications {
                 root.get("outlet").get("merchant").get("idMerchant"), merchantId);
     }
 
+    public static Specification<Terminal> belongsToOutlet(Long outletId) {
+        return (root, query, builder) -> builder.equal(root.get("outlet").get("idOutlet"), outletId);
+    }
+
     static Specification<Terminal> hasStatus(TerminalStatus status) {
         return (root, query, builder) -> builder.equal(root.get("status"), status.name());
     }

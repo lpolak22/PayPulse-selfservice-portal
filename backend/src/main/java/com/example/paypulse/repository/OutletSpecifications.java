@@ -32,6 +32,10 @@ public final class OutletSpecifications {
         return Specification.allOf(specifications);
     }
 
+    public static Specification<Outlet> hasId(Long id) {
+        return (root, query, builder) -> builder.equal(root.get("idOutlet"), id);
+    }
+
     public static Specification<Outlet> belongsTo(Long merchantId) {
         return (root, query, builder) -> builder.equal(root.get("merchant").get("idMerchant"), merchantId);
     }

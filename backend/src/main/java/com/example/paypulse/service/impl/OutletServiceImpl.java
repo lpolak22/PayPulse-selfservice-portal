@@ -3,6 +3,7 @@ package com.example.paypulse.service.impl;
 import com.example.paypulse.dto.common.ErrorResponse;
 import com.example.paypulse.dto.common.PageQuery;
 import com.example.paypulse.dto.common.PageResponse;
+import com.example.paypulse.dto.outlet.OutletDetailsResponse;
 import com.example.paypulse.dto.outlet.OutletResponse;
 import com.example.paypulse.dto.outlet.OutletSearchCriteria;
 import com.example.paypulse.dto.outlet.OutletStatus;
@@ -11,11 +12,13 @@ import com.example.paypulse.exception.ResourceNotFoundException;
 import com.example.paypulse.mapper.OutletMapper;
 import com.example.paypulse.model.Merchant;
 import com.example.paypulse.model.Outlet;
+import com.example.paypulse.model.Terminal;
 import com.example.paypulse.repository.MerchantRepository;
 import com.example.paypulse.repository.OutletRepository;
 import com.example.paypulse.repository.OutletSpecifications;
 import com.example.paypulse.repository.OutletTerminalCount;
 import com.example.paypulse.repository.TerminalRepository;
+import com.example.paypulse.repository.TerminalSpecifications;
 import com.example.paypulse.security.CurrentOrganisationScope;
 import com.example.paypulse.service.OutletService;
 import org.springframework.data.domain.Page;
@@ -37,6 +40,7 @@ import java.util.stream.Collectors;
 public class OutletServiceImpl implements OutletService {
 
     private static final Sort BY_NAME = Sort.by("name", "idOutlet");
+    private static final Sort BY_TID = Sort.by("terminalId", "idTerminal");
     private static final Locale CROATIAN = Locale.forLanguageTag("hr");
     private static final Comparator<String> PREFER_MIXED_CASE = Comparator
             .comparing((String city) -> city.equals(city.toUpperCase(CROATIAN)))
@@ -82,6 +86,17 @@ public class OutletServiceImpl implements OutletService {
                 .collect(Collectors.toMap(city -> city.toLowerCase(CROATIAN), city -> city,
                         BinaryOperator.minBy(PREFER_MIXED_CASE), () -> new TreeMap<>(Collator.getInstance(CROATIAN))));
         return List.copyOf(citiesByName.values());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OutletDetailsResponse getOutlet(Long id) {
+        Outlet outlet = outletRepository
+                .findOne(organisationScope.outlets().and(OutletSpecifications.hasId(id)))
+                .orElseThrow(() -> new ResourceNotFoundException("Outlet", id));
+        List<Terminal> terminals = terminalRepository.findAll(
+                organisationScope.terminals().and(TerminalSpecifications.belongsToOutlet(id)), BY_TID);
+        return outletMapper.toDetailsResponse(outlet, terminals);
     }
 
     private static void validateStatus(OutletSearchCriteria criteria) {
