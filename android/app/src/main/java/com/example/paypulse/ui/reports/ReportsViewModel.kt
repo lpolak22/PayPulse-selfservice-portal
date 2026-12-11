@@ -8,7 +8,6 @@ import com.example.paypulse.core.report.ReportFormat
 import com.example.paypulse.core.report.ReportFormats
 import com.example.paypulse.core.report.ReportType
 import com.example.paypulse.data.AppContainer
-import com.example.paypulse.data.report.FakeReportRepository
 import com.example.paypulse.domain.dashboard.DashboardPeriod
 import com.example.paypulse.domain.merchant.MerchantRepository
 import com.example.paypulse.domain.outlet.OutletRepository
@@ -140,7 +139,7 @@ class ReportsViewModel(
                     clock = AppContainer.clock,
                     merchantRepository = AppContainer.merchantRepository,
                     outletRepository = AppContainer.outletRepository,
-                    reportRepository = FakeReportRepository(AppContainer.merchantRepository, AppContainer.outletRepository),
+                    reportRepository = AppContainer.reportRepository,
                     formats = ReportFormats.available()
                 )
             }
