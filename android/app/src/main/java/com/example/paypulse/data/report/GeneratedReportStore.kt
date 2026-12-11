@@ -1,5 +1,6 @@
 package com.example.paypulse.data.report
 
+import com.example.paypulse.domain.report.GeneratedReportRepository
 import com.example.paypulse.domain.report.ReportFileDetails
 import com.example.paypulse.domain.report.StoredReport
 import kotlinx.coroutines.CoroutineDispatcher
@@ -15,10 +16,10 @@ class GeneratedReportStore(
     private val clock: Clock = Clock.systemUTC(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val newId: () -> String = { UUID.randomUUID().toString() }
-) {
+) : GeneratedReportRepository {
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun save(details: ReportFileDetails, bytes: ByteArray): StoredReport = withContext(ioDispatcher) {
+    override suspend fun save(details: ReportFileDetails, bytes: ByteArray): StoredReport = withContext(ioDispatcher) {
         require(isPlainFileName(details.fileName)) { "Report file name must not contain a path: ${details.fileName}" }
         val report = StoredReport(newId(), details, bytes.size.toLong(), clock.instant())
         val reportDirectory = reportDirectory(report.id).apply { mkdirs() }
@@ -27,11 +28,11 @@ class GeneratedReportStore(
         report
     }
 
-    suspend fun find(id: String): StoredReport? = withContext(ioDispatcher) {
+    override suspend fun find(id: String): StoredReport? = withContext(ioDispatcher) {
         readMetadata(reportDirectory(id))
     }
 
-    suspend fun list(): List<StoredReport> = withContext(ioDispatcher) {
+    override suspend fun list(): List<StoredReport> = withContext(ioDispatcher) {
         directory.listFiles().orEmpty()
             .filter { it.isDirectory }
             .mapNotNull(::readMetadata)

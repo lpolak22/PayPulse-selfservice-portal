@@ -1,14 +1,11 @@
 package com.example.paypulse.domain.report
 
 import com.example.paypulse.core.report.Report
+import com.example.paypulse.core.report.ReportFormat
 
 class GeneratedReport(
-    val id: String,
     val report: Report,
-    val formatId: String,
+    val format: ReportFormat,
     val fileName: String,
     val bytes: ByteArray
-) {
-    val sizeBytes: Long
-        get() = bytes.size.toLong()
-}
+)

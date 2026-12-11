@@ -79,6 +79,29 @@ class GeneratedReportStoreTest {
     }
 
     @Test
+    fun filterDetails_areKeptAfterTheAppIsRestarted() = runTest {
+        val details = details().copy(formatId = "csv", merchantId = 7, outletIds = setOf(11, 12))
+        val saved = store().save(details, bytes)
+
+        assertEquals(details, store().find(saved.id)?.details)
+    }
+
+    @Test
+    fun olderReportWithoutFilterDetails_isStillListed() = runTest {
+        File(folder.root, "older").apply { mkdirs() }.let {
+            it.resolve("report.csv").writeBytes(bytes)
+            it.resolve("report.json").writeText(OLDER_REPORT_JSON)
+        }
+
+        val listed = store().list().single()
+
+        assertEquals("older", listed.id)
+        assertNull(listed.details.formatId)
+        assertNull(listed.details.toFilter())
+        assertEquals(emptySet<Long>(), listed.details.outletIds)
+    }
+
+    @Test
     fun reportsWithTheSameFileName_areKeptApart() = runTest {
         val store = store()
 
@@ -163,6 +186,19 @@ class GeneratedReportStoreTest {
         store().save(details(fileName = "../report.csv"), bytes)
     }
 }
+
+private const val OLDER_REPORT_JSON = """{
+    "id": "older",
+    "fileName": "report.csv",
+    "mimeType": "text/csv",
+    "formatLabel": "CSV",
+    "type": "WEEKLY",
+    "from": "2026-11-23",
+    "to": "2026-11-29",
+    "merchantName": "Konzum d.d.",
+    "sizeBytes": 23,
+    "createdAt": "2026-12-08T15:00:00Z"
+}"""
 
 private class MinuteClock(private var next: Instant) : Clock() {
     override fun instant(): Instant = next.also { next = next.plusSeconds(60) }

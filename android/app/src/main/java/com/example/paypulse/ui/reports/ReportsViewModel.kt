@@ -12,17 +12,24 @@ import com.example.paypulse.domain.dashboard.DashboardPeriod
 import com.example.paypulse.domain.merchant.MerchantRepository
 import com.example.paypulse.domain.outlet.OutletRepository
 import com.example.paypulse.domain.report.GeneratedReport
+import com.example.paypulse.domain.report.GeneratedReportRepository
 import com.example.paypulse.domain.report.GenerationResult
+import com.example.paypulse.domain.report.ReportDownloads
 import com.example.paypulse.domain.report.ReportGenerator
 import com.example.paypulse.domain.report.ReportRepository
+import com.example.paypulse.domain.report.ReportSaveResult
 import com.example.paypulse.domain.report.periodContaining
+import com.example.paypulse.ui.reports.preview.ReportPreviewLoader
 import com.example.paypulse.ui.reports.preview.ReportPreviewUiState
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 
@@ -31,29 +38,33 @@ class ReportsViewModel(
     private val merchantRepository: MerchantRepository,
     private val outletRepository: OutletRepository,
     reportRepository: ReportRepository,
-    private val formats: List<ReportFormat>
+    private val generatedReports: GeneratedReportRepository,
+    private val downloads: ReportDownloads,
+    private val formats: List<ReportFormat>,
+    exportDispatcher: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         initialState(LocalDate.now(clock.withZone(DashboardPeriod.ZONE)), formats.map { it.toOption() })
+            .copy(canSaveToDownloads = downloads.isAvailable)
     )
     val uiState: StateFlow<ReportsUiState> = _uiState.asStateFlow()
 
-    private val generator = ReportGenerator(reportRepository)
-    private val generatedReports = mutableMapOf<String, GeneratedReport>()
+    private val _previewState = MutableStateFlow<ReportPreviewUiState>(ReportPreviewUiState.Loading)
+    val previewState: StateFlow<ReportPreviewUiState> = _previewState.asStateFlow()
+
+    private val generator = ReportGenerator(reportRepository, exportDispatcher)
+    private val previewLoader = ReportPreviewLoader(generatedReports, reportRepository, formats)
+    private var reportsJob: Job? = null
+    private var previewJob: Job? = null
+    private var previewId: String? = null
     private var merchantsJob: Job? = null
     private var outletsJob: Job? = null
     private var lastRequest: ReportRequest? = null
 
     init {
         loadMerchants()
-    }
-
-    fun previewState(id: String): ReportPreviewUiState {
-        val generated = generatedReports[id] ?: return ReportPreviewUiState.NotFound
-        val item = _uiState.value.reports.find { it.id == id } ?: return ReportPreviewUiState.NotFound
-        val format = formats.find { it.id == generated.formatId } ?: return ReportPreviewUiState.NotFound
-        return ReportPreviewUiState.Found(item = item, report = generated.report, format = format)
+        reportsJob = viewModelScope.launch { showStoredReports() }
     }
 
     fun onEvent(event: ReportsEvent) {
@@ -67,7 +78,14 @@ class ReportsViewModel(
             ReportsEvent.RetryGenerate -> lastRequest?.let(::generate)
             ReportsEvent.RetryMerchants -> loadMerchants()
             ReportsEvent.RetryOutlets -> _uiState.value.selectedMerchantId?.let(::loadOutlets)
-            ReportsEvent.MenuClicked, is ReportsEvent.ReportClicked, is ReportsEvent.DownloadClicked -> Unit
+            is ReportsEvent.ReportClicked -> loadPreview(event.id)
+            is ReportsEvent.PreviewOpened -> if (event.id != previewId) loadPreview(event.id)
+            ReportsEvent.RetryPreview -> previewId?.let(::loadPreview)
+            is ReportsEvent.SaveClicked -> saveToDownloads(event.id)
+            is ReportsEvent.ShareClicked -> share(event.id)
+            is ReportsEvent.ShareFinished -> finishSharing(event.opened)
+            ReportsEvent.MessageShown -> _uiState.update { it.copy(message = null) }
+            ReportsEvent.MenuClicked -> Unit
         }
     }
 
@@ -119,17 +137,56 @@ class ReportsViewModel(
         }
     }
 
-    private fun showResult(result: GenerationResult, request: ReportRequest) {
+    private suspend fun showResult(result: GenerationResult, request: ReportRequest) {
         when (result) {
-            is GenerationResult.Generated -> addGenerated(result.generated, request)
+            is GenerationResult.Generated -> storeGenerated(result.generated, request)
             GenerationResult.NoData -> _uiState.update { it.copy(generation = ReportGeneration.NoData) }
             GenerationResult.Failed -> _uiState.update { it.copy(generation = ReportGeneration.Failed) }
         }
     }
 
-    private fun addGenerated(generated: GeneratedReport, request: ReportRequest) {
-        generatedReports[generated.id] = generated
-        _uiState.update { it.withGenerated(request.toItem(generated)) }
+    private suspend fun storeGenerated(generated: GeneratedReport, request: ReportRequest) {
+        try {
+            val stored = generatedReports.save(request.toFileDetails(generated), generated.bytes)
+            previewLoader.keep(stored.id, generated.report)
+            reportsJob?.cancel()
+            showStoredReports()
+            _uiState.update { it.copy(generation = ReportGeneration.Idle) }
+        } catch (error: IOException) {
+            _uiState.update { it.copy(generation = ReportGeneration.Failed) }
+        }
+    }
+
+    private suspend fun showStoredReports() {
+        val reports = generatedReports.list().map { it.toItem() }
+        _uiState.update { it.copy(reports = reports) }
+    }
+
+    private fun loadPreview(id: String) {
+        previewId = id
+        previewJob?.cancel()
+        _previewState.value = ReportPreviewUiState.Loading
+        previewJob = viewModelScope.launch { _previewState.value = previewLoader.load(id) }
+    }
+
+    private fun saveToDownloads(id: String) {
+        viewModelScope.launch {
+            val result = generatedReports.find(id)?.let { downloads.save(it) } ?: ReportSaveResult.Failed
+            _uiState.update { it.copy(message = result.toMessage()) }
+        }
+    }
+
+    private fun share(id: String) {
+        viewModelScope.launch {
+            val report = generatedReports.find(id)
+            _uiState.update {
+                if (report == null) it.copy(message = ReportMessage.ShareFailed) else it.copy(reportToShare = report)
+            }
+        }
+    }
+
+    private fun finishSharing(opened: Boolean) {
+        _uiState.update { it.copy(reportToShare = null, message = if (opened) it.message else ReportMessage.ShareFailed) }
     }
 
     companion object {
@@ -140,6 +197,8 @@ class ReportsViewModel(
                     merchantRepository = AppContainer.merchantRepository,
                     outletRepository = AppContainer.outletRepository,
                     reportRepository = AppContainer.reportRepository,
+                    generatedReports = AppContainer.generatedReportStore,
+                    downloads = AppContainer.reportDownloadSaver,
                     formats = ReportFormats.available()
                 )
             }
@@ -167,5 +226,7 @@ private fun ReportsUiState.toRequest(): ReportRequest? {
 private fun ReportsUiState.withoutNoDataMessage(): ReportsUiState =
     if (generation == ReportGeneration.NoData) copy(generation = ReportGeneration.Idle) else this
 
-private fun ReportsUiState.withGenerated(report: GeneratedReportItem): ReportsUiState =
-    copy(generation = ReportGeneration.Idle, reports = listOf(report) + reports)
+private fun ReportSaveResult.toMessage(): ReportMessage = when (this) {
+    is ReportSaveResult.Saved -> ReportMessage.Saved(fileName)
+    ReportSaveResult.Failed -> ReportMessage.SaveFailed
+}

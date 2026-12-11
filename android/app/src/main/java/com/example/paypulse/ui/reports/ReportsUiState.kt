@@ -2,6 +2,7 @@ package com.example.paypulse.ui.reports
 
 import com.example.paypulse.core.report.ReportPeriod
 import com.example.paypulse.core.report.ReportType
+import com.example.paypulse.domain.report.StoredReport
 import java.time.LocalDate
 
 data class ReportsUiState(
@@ -15,7 +16,10 @@ data class ReportsUiState(
     val formats: List<ReportFormatOption> = emptyList(),
     val selectedFormatId: String? = null,
     val generation: ReportGeneration = ReportGeneration.Idle,
-    val reports: List<GeneratedReportItem> = emptyList()
+    val reports: List<GeneratedReportItem> = emptyList(),
+    val canSaveToDownloads: Boolean = true,
+    val message: ReportMessage? = null,
+    val reportToShare: StoredReport? = null
 ) {
     val isGenerating: Boolean
         get() = generation == ReportGeneration.Generating

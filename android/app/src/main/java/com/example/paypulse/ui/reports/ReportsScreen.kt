@@ -28,45 +28,52 @@ import com.example.paypulse.ui.components.StatusMessage
 fun ReportsScreen(
     state: ReportsUiState,
     onEvent: (ReportsEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    snackbarHost: @Composable () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
         topBar = { PayPulseTopBar(onMenuClick = { onEvent(ReportsEvent.MenuClicked) }) },
+        snackbarHost = snackbarHost,
         contentWindowInsets = WindowInsets.safeDrawing
     ) { padding ->
-        LazyColumn(
+        ReportsContent(
+            state = state,
+            onEvent = onEvent,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { Heading(text = stringResource(R.string.reports_title), style = MaterialTheme.typography.headlineMedium) }
-            item { NewReportCard(state = state, onEvent = onEvent) }
-            item {
-                Heading(
-                    text = stringResource(R.string.reports_generated_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 12.dp)
-                )
-            }
-            generatedReports(reports = state.reports, onEvent = onEvent)
-        }
+                .padding(padding)
+        )
     }
 }
 
-private fun LazyListScope.generatedReports(reports: List<GeneratedReportItem>, onEvent: (ReportsEvent) -> Unit) {
-    if (reports.isEmpty()) {
+@Composable
+private fun ReportsContent(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit, modifier: Modifier = Modifier) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item { Heading(text = stringResource(R.string.reports_title), style = MaterialTheme.typography.headlineMedium) }
+        item { NewReportCard(state = state, onEvent = onEvent) }
+        item {
+            Heading(
+                text = stringResource(R.string.reports_generated_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 12.dp)
+            )
+        }
+        generatedReports(state = state, onEvent = onEvent)
+    }
+}
+
+private fun LazyListScope.generatedReports(state: ReportsUiState, onEvent: (ReportsEvent) -> Unit) {
+    if (state.reports.isEmpty()) {
         item { EmptyReports() }
         return
     }
-    items(reports, key = { it.id }) { report ->
-        GeneratedReportRow(
-            report = report,
-            onClick = { onEvent(ReportsEvent.ReportClicked(report.id)) },
-            onDownload = { onEvent(ReportsEvent.DownloadClicked(report.id)) }
-        )
+    items(state.reports, key = { it.id }) { report ->
+        GeneratedReportRow(report = report, canSaveToDownloads = state.canSaveToDownloads, onEvent = onEvent)
     }
 }
 

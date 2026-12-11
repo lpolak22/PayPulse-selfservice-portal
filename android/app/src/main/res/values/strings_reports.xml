@@ -40,9 +40,18 @@
     <string name="reports_row_size">Veličina: %1$s</string>
     <string name="reports_download">Preuzmi izvještaj: %1$s</string>
 
+    <string name="reports_save_to_downloads">Spremi u Preuzimanja</string>
+    <string name="reports_share">Podijeli</string>
+    <string name="reports_share_failed">Dijeljenje nije uspjelo. Pokušaj ponovno.</string>
+
     <string name="reports_preview_title">Pregled izvještaja</string>
     <string name="reports_preview_back">Natrag</string>
     <string name="reports_preview_format">Format: %1$s</string>
     <string name="reports_preview_not_found_title">Izvještaj više nije dostupan</string>
     <string name="reports_preview_not_found_body">Generiraj ga ponovno na ekranu Izvještaji.</string>
+    <string name="reports_preview_format_unavailable_title">Format %1$s više nije dostupan</string>
+    <string name="reports_preview_unavailable_title">Pregled nije dostupan</string>
+    <string name="reports_preview_unavailable_body">Datoteku i dalje možeš podijeliti.</string>
+    <string name="reports_preview_failed_title">Pregled nije učitan</string>
+    <string name="reports_preview_failed_body">Provjeri vezu i pokušaj ponovno.</string>
 </resources>

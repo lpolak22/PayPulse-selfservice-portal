@@ -7,7 +7,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
-import java.util.UUID
 
 class ReportGenerator(
     private val repository: ReportRepository,
@@ -24,9 +23,8 @@ class ReportGenerator(
         withContext(exportDispatcher) {
             try {
                 val generated = GeneratedReport(
-                    id = UUID.randomUUID().toString(),
                     report = report,
-                    formatId = format.id,
+                    format = format,
                     fileName = report.header.fileName(format.fileExtension),
                     bytes = format.exportToBytes(report)
                 )

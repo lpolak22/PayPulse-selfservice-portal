@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
@@ -15,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -26,29 +23,19 @@ import com.example.paypulse.ui.components.CroatianFormat
 @Composable
 fun GeneratedReportRow(
     report: GeneratedReportItem,
-    onClick: () -> Unit,
-    onDownload: () -> Unit,
+    canSaveToDownloads: Boolean,
+    onEvent: (ReportsEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val typeAndPeriod = stringResource(
-        R.string.reports_row_type_period,
-        stringResource(report.type.label()),
-        periodText(report.type, report.period)
-    )
-    OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    OutlinedCard(onClick = { onEvent(ReportsEvent.ReportClicked(report.id)) }, modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             FormatBadge(label = report.formatLabel)
-            ReportTexts(report = report, typeAndPeriod = typeAndPeriod, modifier = Modifier.weight(1f))
-            IconButton(onClick = onDownload) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_download),
-                    contentDescription = stringResource(R.string.reports_download, typeAndPeriod)
-                )
-            }
+            ReportTexts(report = report, modifier = Modifier.weight(1f))
+            ReportDownloadMenu(report = report, canSaveToDownloads = canSaveToDownloads, onEvent = onEvent)
         }
     }
 }
@@ -73,9 +60,9 @@ private fun FormatBadge(label: String) {
 }
 
 @Composable
-private fun ReportTexts(report: GeneratedReportItem, typeAndPeriod: String, modifier: Modifier = Modifier) {
+private fun ReportTexts(report: GeneratedReportItem, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = typeAndPeriod, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        Text(text = typeAndPeriodText(report), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Text(
             text = stringResource(R.string.reports_row_merchant_outlet, report.merchantName, outletText(report.outletName)),
             style = MaterialTheme.typography.bodyMedium,

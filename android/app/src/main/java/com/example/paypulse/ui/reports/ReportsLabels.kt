@@ -27,4 +27,11 @@ fun periodText(type: ReportType, period: ReportPeriod): String = when (type) {
 }
 
 @Composable
+fun typeAndPeriodText(report: GeneratedReportItem): String = stringResource(
+    R.string.reports_row_type_period,
+    stringResource(report.type.label()),
+    periodText(report.type, report.period)
+)
+
+@Composable
 fun outletText(outletName: String?): String = outletName ?: stringResource(R.string.reports_outlet_all)

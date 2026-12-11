@@ -28,11 +28,29 @@ private fun ReportPreviewFoundPreview() = ReportPreviewPreview(
 
 @PreviewLightDark
 @Composable
+private fun ReportPreviewLoadingPreview() = ReportPreviewPreview(ReportPreviewUiState.Loading)
+
+@PreviewLightDark
+@Composable
+private fun ReportPreviewFailedPreview() = ReportPreviewPreview(ReportPreviewUiState.Failed(sampleItem))
+
+@PreviewLightDark
+@Composable
+private fun ReportPreviewFormatUnavailablePreview() =
+    ReportPreviewPreview(ReportPreviewUiState.FormatUnavailable(sampleItem))
+
+@PreviewLightDark
+@Composable
+private fun ReportPreviewUnavailablePreview() =
+    ReportPreviewPreview(ReportPreviewUiState.PreviewUnavailable(sampleItem))
+
+@PreviewLightDark
+@Composable
 private fun ReportPreviewNotFoundPreview() = ReportPreviewPreview(ReportPreviewUiState.NotFound)
 
 @Composable
 private fun ReportPreviewPreview(state: ReportPreviewUiState) {
     PayPulseTheme {
-        ReportPreviewScreen(state = state, onBackClick = {})
+        ReportPreviewScreen(state = state, canSaveToDownloads = true, onEvent = {}, onBackClick = {})
     }
 }

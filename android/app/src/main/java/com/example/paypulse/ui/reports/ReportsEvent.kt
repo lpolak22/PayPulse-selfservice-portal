@@ -15,5 +15,10 @@ sealed interface ReportsEvent {
     data object RetryMerchants : ReportsEvent
     data object RetryOutlets : ReportsEvent
     data class ReportClicked(val id: String) : ReportsEvent
-    data class DownloadClicked(val id: String) : ReportsEvent
+    data class PreviewOpened(val id: String) : ReportsEvent
+    data object RetryPreview : ReportsEvent
+    data class SaveClicked(val id: String) : ReportsEvent
+    data class ShareClicked(val id: String) : ReportsEvent
+    data class ShareFinished(val opened: Boolean) : ReportsEvent
+    data object MessageShown : ReportsEvent
 }
