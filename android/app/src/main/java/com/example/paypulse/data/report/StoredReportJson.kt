@@ -20,7 +20,10 @@ internal data class StoredReportJson(
     val merchantName: String,
     val outletName: String? = null,
     val sizeBytes: Long,
-    val createdAt: String
+    val createdAt: String,
+    val formatId: String? = null,
+    val merchantId: Long? = null,
+    val outletIds: Set<Long> = emptySet()
 ) {
     fun toStoredReport(): StoredReport? = runCatching {
         StoredReport(
@@ -32,7 +35,10 @@ internal data class StoredReportJson(
                 type = ReportType.valueOf(type),
                 period = ReportPeriod(LocalDate.parse(from), LocalDate.parse(to)),
                 merchantName = merchantName,
-                outletName = outletName
+                outletName = outletName,
+                formatId = formatId,
+                merchantId = merchantId,
+                outletIds = outletIds
             ),
             sizeBytes = sizeBytes,
             createdAt = Instant.parse(createdAt)
@@ -52,7 +58,10 @@ internal data class StoredReportJson(
                 merchantName = merchantName,
                 outletName = outletName,
                 sizeBytes = report.sizeBytes,
-                createdAt = report.createdAt.toString()
+                createdAt = report.createdAt.toString(),
+                formatId = formatId,
+                merchantId = merchantId,
+                outletIds = outletIds
             )
         }
     }
