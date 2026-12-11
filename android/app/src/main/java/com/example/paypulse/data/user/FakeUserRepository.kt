@@ -27,6 +27,8 @@ class FakeUserRepository : UserRepository {
         list.sortedWith(compareBy<User>({ it.lastName }, { it.firstName }))
     }
 
+    override suspend fun refresh() = Unit
+
     override suspend fun getUser(id: Long): User {
         delay(FAKE_NETWORK_DELAY_MS)
         return findUser(id)
