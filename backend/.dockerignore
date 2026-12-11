@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.gradle
+.idea
+.vscode
+build
+bin
+out
+load-test
+src/test
+local.properties
+*.iml
+HELP.md
+Dockerfile
+.dockerignore
