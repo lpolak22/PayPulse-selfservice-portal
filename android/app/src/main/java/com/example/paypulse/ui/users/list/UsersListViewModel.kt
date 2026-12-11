@@ -12,32 +12,66 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.domain.user.UserRepository
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
-class UsersListViewModel(repository: UserRepository) : ViewModel() {
+private enum class LoadState { LOADING, LOADED, FAILED }
+
+class UsersListViewModel(private val repository: UserRepository) : ViewModel() {
 
     var query by mutableStateOf("")
         private set
 
+    private val loadState = MutableStateFlow(LoadState.LOADING)
+
     val uiState: StateFlow<UsersListUiState> =
-        combine(repository.users, snapshotFlow { query }) { users, term ->
-            UsersListUiState(
-                isLoading = false,
-                users = users.filter { it.matches(term) },
-                totalCount = users.size
+        combine(
+            repository.users.onStart { emit(emptyList()) },
+            loadState,
+            snapshotFlow { query }
+        ) { users, load, term -> uiStateOf(users, load, term) }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = UsersListUiState()
             )
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = UsersListUiState()
-        )
+
+    init {
+        load()
+    }
 
     fun onQueryChange(value: String) {
         query = value
     }
+
+    fun onRetry() = load()
+
+    private fun load() {
+        loadState.value = LoadState.LOADING
+        viewModelScope.launch {
+            loadState.value = try {
+                repository.refresh()
+                LoadState.LOADED
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LoadState.FAILED
+            }
+        }
+    }
+
+    private fun uiStateOf(users: List<User>, load: LoadState, term: String): UsersListUiState =
+        if (load == LoadState.LOADED) {
+            UsersListUiState(isLoading = false, users = users.filter { it.matches(term) }, totalCount = users.size)
+        } else {
+            UsersListUiState(isLoading = load == LoadState.LOADING, isError = load == LoadState.FAILED)
+        }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

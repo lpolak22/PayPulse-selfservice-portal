@@ -24,7 +24,8 @@ private fun PreviewScreen(state: UsersListUiState, query: String = "") {
             onQueryChange = {},
             onAddUser = {},
             onUserClick = {},
-            onMenuClick = {}
+            onMenuClick = {},
+            onRetry = {}
         )
     }
 }
@@ -46,4 +47,10 @@ private fun UsersListNoResultsPreview() {
 @Composable
 private fun UsersListLoadingPreview() {
     PreviewScreen(UsersListUiState())
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun UsersListErrorPreview() {
+    PreviewScreen(UsersListUiState(isLoading = false, isError = true))
 }

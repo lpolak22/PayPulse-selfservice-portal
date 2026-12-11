@@ -28,6 +28,7 @@ import com.example.paypulse.domain.user.User
 import com.example.paypulse.domain.user.UserField
 import com.example.paypulse.domain.user.UserRole
 import com.example.paypulse.domain.user.UserStatus
+import com.example.paypulse.ui.users.UsersLoadError
 
 @Composable
 fun EditUserScreen(
@@ -41,6 +42,7 @@ fun EditUserScreen(
     onDialogConfirm: () -> Unit,
     onDialogDismiss: () -> Unit,
     onBackClick: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -51,6 +53,7 @@ fun EditUserScreen(
         val contentModifier = Modifier.fillMaxSize().padding(padding)
         when {
             state.isLoading -> CenteredLoading(contentModifier)
+            state.loadFailed -> UsersLoadError(onRetry = onRetry, modifier = contentModifier)
             state.user == null -> NotFoundMessage(contentModifier)
             else -> EditUserContent(state.user, values, state, onFieldChange, onRoleChange, onActiveChange, contentModifier)
         }

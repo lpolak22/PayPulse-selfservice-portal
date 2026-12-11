@@ -28,7 +28,8 @@ private fun PreviewScreen(state: EditUserUiState) {
             onDeleteClick = {},
             onDialogConfirm = {},
             onDialogDismiss = {},
-            onBackClick = {}
+            onBackClick = {},
+            onRetry = {}
         )
     }
 }
@@ -56,4 +57,10 @@ private fun EditUserPendingPreview() {
 @Composable
 private fun EditUserLoadingPreview() {
     PreviewScreen(EditUserUiState())
+}
+
+@Preview(name = "Load error", showBackground = true)
+@Composable
+private fun EditUserLoadErrorPreview() {
+    PreviewScreen(EditUserUiState(isLoading = false, loadFailed = true))
 }
