@@ -26,7 +26,7 @@ import com.example.paypulse.domain.user.UserRole
 import com.example.paypulse.domain.user.UserStatus
 
 @Composable
-internal fun UserRow(user: User, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun UserRow(user: User, isCurrentUser: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -35,7 +35,11 @@ internal fun UserRow(user: User, onClick: () -> Unit, modifier: Modifier = Modif
         verticalAlignment = Alignment.CenterVertically
     ) {
         UserAvatar(user = user)
-        UserNameAndEmail(user = user, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+        UserNameAndEmail(
+            user = user,
+            isCurrentUser = isCurrentUser,
+            modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
+        )
         Column(horizontalAlignment = Alignment.End) {
             RoleBadge(role = user.role)
             StatusText(status = user.status)
@@ -64,12 +68,12 @@ internal fun UserAvatar(user: User) {
 }
 
 @Composable
-private fun UserNameAndEmail(user: User, modifier: Modifier = Modifier) {
+private fun UserNameAndEmail(user: User, isCurrentUser: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val isInactive = user.status == UserStatus.INACTIVE
     Column(modifier = modifier) {
         Text(
-            text = user.fullName,
+            text = if (isCurrentUser) stringResource(R.string.users_current_user_name, user.fullName) else user.fullName,
             style = MaterialTheme.typography.titleSmall,
             color = if (isInactive) colors.onSurfaceVariant else colors.onSurface,
             maxLines = 1,

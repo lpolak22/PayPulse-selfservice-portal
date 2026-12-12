@@ -4,6 +4,8 @@ public final class ValidationPatterns {
 
     public static final String E164_PHONE = "^\\+[1-9]\\d{1,14}$";
 
+    public static final String E164_PHONE_OR_EMPTY = "^(|\\+[1-9]\\d{1,14})$";
+
     public static final String EMAIL = "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$";
 
     public static final String NOT_BLANK = "(?s).*\\S.*";

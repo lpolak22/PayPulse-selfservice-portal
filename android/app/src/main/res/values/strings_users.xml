@@ -17,6 +17,7 @@
     <string name="users_status_active">Aktivan</string>
     <string name="users_status_inactive">Neaktivan</string>
     <string name="users_status_pending">Čeka aktivaciju</string>
+    <string name="users_current_user_name">%1$s (Vi)</string>
 
     <string name="users_back_description">Natrag</string>
     <string name="users_new_title">Novi korisnik</string>
@@ -40,6 +41,7 @@
     <string name="users_error_email_exists">Korisnik s ovom e-mail adresom već postoji.</string>
     <string name="users_error_phone_invalid">Broj mora počinjati s + i pozivnim brojem države, npr. +385 91 234 5678.</string>
     <string name="users_error_last_admin">Zadnji administrator ne može biti deaktiviran, degradiran ni obrisan.</string>
+    <string name="users_error_self_action">Ne možete obrisati, deaktivirati ni promijeniti ulogu vlastitog računa.</string>
     <string name="users_error_too_long">Unos je predugačak.</string>
     <string name="users_error_save_failed">Spremanje nije uspjelo. Pokušaj ponovno.</string>
     <string name="users_error_load_title">Učitavanje nije uspjelo</string>

@@ -12,7 +12,8 @@ data class EditUserUiState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
     val dialog: EditUserDialog? = null,
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    val isOwnAccount: Boolean = false
 ) {
     val canToggleActive: Boolean
         get() = status != UserStatus.PENDING_ACTIVATION

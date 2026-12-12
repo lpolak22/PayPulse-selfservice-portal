@@ -41,6 +41,12 @@ private fun EditUserActivePreview() {
     PreviewScreen(EditUserUiState(user = previewUser, isLoading = false))
 }
 
+@Preview(name = "Own account", showBackground = true)
+@Composable
+private fun EditUserOwnAccountPreview() {
+    PreviewScreen(EditUserUiState(user = previewUser, isLoading = false, isOwnAccount = true))
+}
+
 @Preview(name = "Pending activation", showBackground = true)
 @Composable
 private fun EditUserPendingPreview() {

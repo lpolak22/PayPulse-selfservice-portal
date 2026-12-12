@@ -13,6 +13,8 @@ import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.domain.user.UserRepository
 import kotlin.coroutines.cancellation.CancellationException
+import com.example.paypulse.ui.users.loggedInUserId
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,7 +25,10 @@ import kotlinx.coroutines.launch
 
 private enum class LoadState { LOADING, LOADED, FAILED }
 
-class UsersListViewModel(private val repository: UserRepository) : ViewModel() {
+class UsersListViewModel(
+    private val repository: UserRepository,
+    currentUserId: Flow<Long?>
+) : ViewModel() {
 
     var query by mutableStateOf("")
         private set
@@ -34,8 +39,9 @@ class UsersListViewModel(private val repository: UserRepository) : ViewModel() {
         combine(
             repository.users.onStart { emit(emptyList()) },
             loadState,
-            snapshotFlow { query }
-        ) { users, load, term -> uiStateOf(users, load, term) }
+            snapshotFlow { query },
+            currentUserId
+        ) { users, load, term, ownId -> uiStateOf(users, load, term).copy(currentUserId = ownId) }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -75,7 +81,9 @@ class UsersListViewModel(private val repository: UserRepository) : ViewModel() {
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer { UsersListViewModel(AppContainer.userRepository) }
+            initializer {
+                UsersListViewModel(AppContainer.userRepository, AppContainer.authRepository.sessionState.loggedInUserId())
+            }
         }
     }
 }

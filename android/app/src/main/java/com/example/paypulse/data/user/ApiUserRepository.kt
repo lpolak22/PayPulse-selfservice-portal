@@ -9,6 +9,7 @@ import com.example.paypulse.data.remote.mapper.toUpdateRequest
 import com.example.paypulse.data.remote.mapper.toUser
 import com.example.paypulse.domain.user.EmailAlreadyExistsException
 import com.example.paypulse.domain.user.LastActiveAdminException
+import com.example.paypulse.domain.user.SelfActionNotAllowedException
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.domain.user.UserDraft
 import com.example.paypulse.domain.user.UserManagementException
@@ -93,6 +94,7 @@ class ApiUserRepository(
         when (errorResponseParser.errorCode(this)) {
             UserApiContract.CODE_USER_EMAIL_EXISTS -> EmailAlreadyExistsException()
             UserApiContract.CODE_LAST_ADMIN -> LastActiveAdminException()
+            UserApiContract.CODE_SELF_ACTION_NOT_ALLOWED -> SelfActionNotAllowedException()
             UserApiContract.CODE_NOT_FOUND -> UserNotFoundException()
             else -> UserRequestFailedException(this)
         }

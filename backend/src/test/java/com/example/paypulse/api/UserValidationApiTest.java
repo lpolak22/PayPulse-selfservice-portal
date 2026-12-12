@@ -46,6 +46,7 @@ class UserValidationApiTest extends ApiIntegrationTest {
                 Arguments.of("email", "ana@localhost"),
                 Arguments.of("phone", "0911234567"),
                 Arguments.of("phone", "+385 91 123 4567"),
+                Arguments.of("phone", ""),
                 Arguments.of("role", null));
     }
 

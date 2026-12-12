@@ -7,7 +7,7 @@ data class UpdateAppUserRequestDto(
     val firstName: String,
     val lastName: String,
     val email: String,
-    val phone: String? = null,
+    val phone: String,
     val role: String,
     val status: String
 )

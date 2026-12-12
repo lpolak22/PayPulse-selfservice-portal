@@ -6,6 +6,8 @@ class EmailAlreadyExistsException : UserManagementException()
 
 class LastActiveAdminException : UserManagementException()
 
+class SelfActionNotAllowedException : UserManagementException()
+
 class UserNotFoundException : UserManagementException()
 
 class UserRequestFailedException(cause: Throwable) : UserManagementException(cause)

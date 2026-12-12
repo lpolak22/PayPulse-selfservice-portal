@@ -10,6 +10,7 @@ import com.example.paypulse.exception.ApiException;
 import com.example.paypulse.exception.ConflictException;
 import com.example.paypulse.exception.ErrorCode;
 import com.example.paypulse.exception.ResourceNotFoundException;
+import com.example.paypulse.exception.SelfActionNotAllowedException;
 import com.example.paypulse.exception.UserEmailAlreadyExistsException;
 import com.example.paypulse.mapper.AppUserMapper;
 import com.example.paypulse.model.AppUser;
@@ -127,6 +128,7 @@ public class AppUserServiceImpl implements AppUserService {
     public void deleteUser(Long id) {
         AppUser user = findUser(id);
         lastAdminGuard.ensureCanDelete(user);
+        ensureNotSelf(user);
         AppUserResponse before = appUserMapper.toResponse(user);
 
         user.markDeleted(LocalDateTime.now(clock));
@@ -162,7 +164,7 @@ public class AppUserServiceImpl implements AppUserService {
         applyIfPresent(request.email(), email -> changeEmail(user, email));
         applyIfPresent(request.firstName(), user::changeFirstName);
         applyIfPresent(request.lastName(), user::changeLastName);
-        applyIfPresent(request.phone(), user::changePhone);
+        applyIfPresent(request.phone(), phone -> user.changePhone(phone.isEmpty() ? null : phone));
         applyIfPresent(request.role(), role -> changeRole(user, role));
         applyIfPresent(request.status(), status -> changeStatus(user, status));
     }
@@ -176,12 +178,18 @@ public class AppUserServiceImpl implements AppUserService {
 
     private void changeRole(AppUser user, UserRole role) {
         lastAdminGuard.ensureCanChangeRole(user, role);
+        if (role != user.getRole()) {
+            ensureNotSelf(user);
+        }
         user.changeRole(role);
     }
 
     private void changeStatus(AppUser user, UserStatus status) {
         ensureStatusTransitionAllowed(user, status);
         lastAdminGuard.ensureCanChangeStatus(user, status);
+        if (status != user.getStatus()) {
+            ensureNotSelf(user);
+        }
 
         boolean wasActive = user.isActive();
         user.changeStatus(status);
@@ -206,6 +214,12 @@ public class AppUserServiceImpl implements AppUserService {
     private AppUser findUser(Long id) {
         return appUserRepository.findUndeletedInOrganisation(id, currentOrganisationId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", id));
+    }
+
+    private void ensureNotSelf(AppUser user) {
+        if (user.getIdUser().equals(currentUserProvider.getCurrentUser().userId())) {
+            throw new SelfActionNotAllowedException();
+        }
     }
 
     private Long currentOrganisationId() {

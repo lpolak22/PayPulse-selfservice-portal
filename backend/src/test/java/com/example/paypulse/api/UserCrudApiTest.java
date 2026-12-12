@@ -140,6 +140,28 @@ class UserCrudApiTest extends ApiIntegrationTest {
     }
 
     @Test
+    void updateWithAnEmptyPhoneClearsIt() throws Exception {
+        TestUser user = userWithPhone("+385911234567");
+
+        performAs(admin, withJson(patch("/api/users/{id}", user.id()), Map.of("phone", "")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").doesNotExist());
+
+        assertThat(fixtures.row(user.id())).containsEntry("phone", null);
+    }
+
+    @Test
+    void updateWithoutPhoneKeepsIt() throws Exception {
+        TestUser user = userWithPhone("+385911234567");
+
+        performAs(admin, withJson(patch("/api/users/{id}", user.id()), Map.of("firstName", "Marta")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phone").value("+385911234567"));
+
+        assertThat(fixtures.row(user.id())).containsEntry("phone", "+385911234567");
+    }
+
+    @Test
     void updateCanChangeEveryEditableField() throws Exception {
         TestUser user = fixtures.user(organisationId, UserRole.USER, UserStatus.ACTIVE);
         String email = UserFixtures.uniqueEmail();
@@ -244,6 +266,12 @@ class UserCrudApiTest extends ApiIntegrationTest {
 
     private static MockHttpServletRequestBuilder list() {
         return get("/api/users");
+    }
+
+    private TestUser userWithPhone(String phone) {
+        TestUser user = fixtures.user(organisationId, UserRole.USER, UserStatus.ACTIVE);
+        jdbc.update("update app_user set phone = ? where id_user = ?", phone, user.id());
+        return user;
     }
 
     private long createdId(String email) {

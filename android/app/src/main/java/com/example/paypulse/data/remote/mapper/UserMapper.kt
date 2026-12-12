@@ -33,7 +33,7 @@ fun UserDraft.toUpdateRequest(status: UserStatus): UpdateAppUserRequestDto = Upd
     firstName = firstName,
     lastName = lastName,
     email = email,
-    phone = phone,
+    phone = phone.orEmpty(),
     role = role.name,
     status = status.name
 )
