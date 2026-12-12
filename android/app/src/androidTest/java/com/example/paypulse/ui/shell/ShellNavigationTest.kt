@@ -2,6 +2,7 @@ package com.example.paypulse.ui.shell
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -23,7 +24,8 @@ import com.example.paypulse.ui.dashboard.DashboardScreen
 import com.example.paypulse.ui.dashboard.DashboardUiState
 import com.example.paypulse.ui.dashboard.charts.DashboardChartCallbacks
 import com.example.paypulse.ui.theme.PayPulseTheme
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -55,11 +57,13 @@ class ShellNavigationTest {
     private val showAll = InstrumentationRegistry.getInstrumentation().targetContext.getString(R.string.dashboard_show_all)
     private val dashboardScrollState = ScrollState(initial = 0)
     private lateinit var navController: NavHostController
+    private lateinit var scope: CoroutineScope
 
     @Before
     fun showShellDestinations() {
         composeRule.setContent {
             navController = rememberNavController()
+            scope = rememberCoroutineScope()
             NavHost(navController = navController, startDestination = ShellRoute.Home) {
                 composable<ShellRoute.Home> { Dashboard() }
                 composable<ShellRoute.Merchants> {}
@@ -98,7 +102,7 @@ class ShellNavigationTest {
     }
 
     private fun openDrawerItem(item: DrawerItem) = navigate {
-        runBlocking { openDrawerItem(item, dashboardScrollState) }
+        scope.launch { openDrawerItem(item, dashboardScrollState) }
     }
 
     private fun assertDashboardAt(position: Int) {

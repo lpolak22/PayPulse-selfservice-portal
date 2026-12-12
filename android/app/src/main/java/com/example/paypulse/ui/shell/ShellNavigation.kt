@@ -16,7 +16,7 @@ internal fun NavHostController.navigateToTopLevel(route: ShellRoute) {
 
 internal suspend fun NavHostController.openDrawerItem(item: DrawerItem, dashboardScrollState: ScrollState) {
     navigateToTopLevel(item.route)
-    if (item == DrawerItem.HOME) dashboardScrollState.scrollTo(0)
+    if (item == DrawerItem.HOME) dashboardScrollState.animateScrollTo(0)
 }
 
 internal fun NavHostController.navigateFrom(entry: NavBackStackEntry, route: ShellRoute) {
