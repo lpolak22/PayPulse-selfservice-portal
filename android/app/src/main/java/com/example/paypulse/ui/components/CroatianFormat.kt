@@ -39,6 +39,15 @@ object CroatianFormat {
         else -> count(amount.setScale(0, RoundingMode.HALF_UP).toInt())
     }
 
+    fun fileSize(bytes: Long): String {
+        val size = BigDecimal(bytes)
+        return when {
+            size >= MILLION -> oneDecimal().format(size.divide(MILLION, 1, RoundingMode.HALF_UP)) + " MB"
+            size >= THOUSAND -> oneDecimal().format(size.divide(THOUSAND, 1, RoundingMode.HALF_UP)) + " kB"
+            else -> count(bytes.toInt()) + " B"
+        }
+    }
+
     private fun oneDecimal(): DecimalFormat = DecimalFormat("#,##0.0", DecimalFormatSymbols(CroatianLocale))
 
     private fun twoDecimals(): DecimalFormat = DecimalFormat("#,##0.00", DecimalFormatSymbols(CroatianLocale))

@@ -27,6 +27,7 @@ import com.example.paypulse.R
 import com.example.paypulse.domain.user.User
 import com.example.paypulse.ui.components.PayPulseTopBar
 import com.example.paypulse.ui.components.SearchField
+import com.example.paypulse.ui.users.UsersLoadError
 
 @Composable
 fun UsersListScreen(
@@ -36,6 +37,7 @@ fun UsersListScreen(
     onAddUser: () -> Unit,
     onUserClick: (Long) -> Unit,
     onMenuClick: () -> Unit,
+    onRetry: () -> Unit,
     snackbarHost: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -58,7 +60,12 @@ fun UsersListScreen(
                 placeholder = stringResource(R.string.users_search_hint),
                 modifier = Modifier.fillMaxWidth()
             )
-            UsersContent(state = state, isSearching = query.isNotBlank(), onUserClick = onUserClick)
+            UsersContent(
+                state = state,
+                isSearching = query.isNotBlank(),
+                onUserClick = onUserClick,
+                onRetry = onRetry
+            )
         }
     }
 }
@@ -81,9 +88,15 @@ private fun UsersHeader(totalCount: Int) {
 }
 
 @Composable
-private fun UsersContent(state: UsersListUiState, isSearching: Boolean, onUserClick: (Long) -> Unit) {
+private fun UsersContent(
+    state: UsersListUiState,
+    isSearching: Boolean,
+    onUserClick: (Long) -> Unit,
+    onRetry: () -> Unit
+) {
     when {
         state.isLoading -> LoadingIndicator()
+        state.isError -> UsersLoadError(onRetry = onRetry)
         state.users.isEmpty() && isSearching -> EmptyMessage(stringResource(R.string.users_search_empty))
         state.users.isEmpty() -> EmptyMessage(stringResource(R.string.users_empty))
         else -> UsersList(users = state.users, onUserClick = onUserClick)

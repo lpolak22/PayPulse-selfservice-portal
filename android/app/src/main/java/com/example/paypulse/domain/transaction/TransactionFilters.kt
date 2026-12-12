@@ -11,7 +11,8 @@ data class TransactionFilters(
     val cardBrands: Set<CardBrand> = emptySet(),
     val salesChannels: Set<SalesChannel> = emptySet(),
     val authCode: String? = null,
-    val rrn: String? = null
+    val rrn: String? = null,
+    val outlet: OutletFilter? = null
 ) {
     fun normalized(): TransactionFilters = copy(authCode = authCode.cleaned(), rrn = rrn.cleaned())
 

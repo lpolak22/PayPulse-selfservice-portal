@@ -5,6 +5,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 
 internal fun NavHostController.navigateToTopLevel(route: ShellRoute) {
+    popBackStack<ShellRoute.OutletTransactions>(inclusive = true)
     navigate(route) {
         popUpTo<ShellRoute.Home> { saveState = true }
         launchSingleTop = true

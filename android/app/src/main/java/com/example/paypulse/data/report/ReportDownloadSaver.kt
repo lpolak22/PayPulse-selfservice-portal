@@ -1,5 +1,6 @@
 package com.example.paypulse.data.report
 
+import com.example.paypulse.domain.report.ReportDownloads
 import com.example.paypulse.domain.report.ReportSaveResult
 import com.example.paypulse.domain.report.StoredReport
 import kotlinx.coroutines.CoroutineDispatcher
@@ -11,11 +12,11 @@ class ReportDownloadSaver(
     private val store: GeneratedReportStore,
     private val writer: DownloadsWriter,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
-) {
-    val isAvailable: Boolean
+) : ReportDownloads {
+    override val isAvailable: Boolean
         get() = writer.isAvailable
 
-    suspend fun save(report: StoredReport): ReportSaveResult = withContext(ioDispatcher) {
+    override suspend fun save(report: StoredReport): ReportSaveResult = withContext(ioDispatcher) {
         val file = store.file(report)
         if (!writer.isAvailable || !file.isFile) return@withContext ReportSaveResult.Failed
         try {

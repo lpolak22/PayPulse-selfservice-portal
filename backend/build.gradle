@@ -101,6 +101,14 @@ tasks.register('seed', org.springframework.boot.gradle.tasks.run.BootRun) {
 	environment loadDotEnv()
 }
 
+tasks.register('shiftSeedDates', JavaExec) {
+	group = 'database'
+	description = 'Moves the seed transactions forward so the newest one is now'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.paypulse.seed.SeedDateShift'
+	environment loadDotEnv()
+}
+
 tasks.register('sevenPayImport', org.springframework.boot.gradle.tasks.run.BootRun) {
 	group = 'database'
 	description = 'Import merchants from the 7Pay API into the 7Pay organisation'

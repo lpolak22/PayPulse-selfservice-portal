@@ -24,6 +24,7 @@ import com.example.paypulse.data.remote.ReportApi
 import com.example.paypulse.data.remote.TerminalApi
 import com.example.paypulse.data.remote.TokenRefreshAuthenticator
 import com.example.paypulse.data.remote.TransactionApi
+import com.example.paypulse.data.remote.UserApi
 import com.example.paypulse.data.remote.createApiJson
 import com.example.paypulse.data.remote.createOkHttpClient
 import com.example.paypulse.data.remote.createRetrofit
@@ -37,7 +38,7 @@ import com.example.paypulse.data.security.KeystoreCipher
 import com.example.paypulse.data.terminal.ApiTerminalRepository
 import com.example.paypulse.data.transaction.ApiTransactionDetailsRepository
 import com.example.paypulse.data.transaction.ApiTransactionRepository
-import com.example.paypulse.data.user.FakeUserRepository
+import com.example.paypulse.data.user.ApiUserRepository
 import com.example.paypulse.domain.activation.ActivationRepository
 import com.example.paypulse.domain.auth.AuthRepository
 import com.example.paypulse.domain.dashboard.DashboardRepository
@@ -87,6 +88,7 @@ object AppContainer {
     private val outletApi: OutletApi by lazy { authenticatedRetrofit.create() }
     private val terminalApi: TerminalApi by lazy { authenticatedRetrofit.create() }
     private val reportApi: ReportApi by lazy { authenticatedRetrofit.create() }
+    private val userApi: UserApi by lazy { authenticatedRetrofit.create() }
 
     val authRepository: AuthRepository by lazy {
         ApiAuthRepository(authApi, currentUserApi, errorResponseParser, tokenStorage, sessionStore)
@@ -98,7 +100,7 @@ object AppContainer {
     val passwordResetRepository: PasswordResetRepository by lazy {
         ApiPasswordResetRepository(passwordResetApi, errorResponseParser)
     }
-    val userRepository: UserRepository by lazy { FakeUserRepository() }
+    val userRepository: UserRepository by lazy { ApiUserRepository(userApi, errorResponseParser) }
 
     val clock: Clock = Clock.systemUTC()
     val dashboardRepository: DashboardRepository by lazy { ApiDashboardRepository(dashboardApi) }

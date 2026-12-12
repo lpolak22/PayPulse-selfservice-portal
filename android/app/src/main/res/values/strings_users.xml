@@ -39,9 +39,12 @@
     <string name="users_error_email_invalid">E-mail adresa nije ispravna.</string>
     <string name="users_error_email_exists">Korisnik s ovom e-mail adresom već postoji.</string>
     <string name="users_error_phone_invalid">Broj mora počinjati s + i pozivnim brojem države, npr. +385 91 234 5678.</string>
-    <string name="users_error_last_admin">Zadnji administrator ne može biti deaktiviran ni obrisan.</string>
+    <string name="users_error_last_admin">Zadnji administrator ne može biti deaktiviran, degradiran ni obrisan.</string>
     <string name="users_error_too_long">Unos je predugačak.</string>
     <string name="users_error_save_failed">Spremanje nije uspjelo. Pokušaj ponovno.</string>
+    <string name="users_error_load_title">Učitavanje nije uspjelo</string>
+    <string name="users_error_load_body">Provjeri vezu s internetom i pokušaj ponovno.</string>
+    <string name="users_retry">Pokušaj ponovno</string>
     <string name="users_not_found">Korisnik nije pronađen.</string>
     <string name="users_pending_note">Korisnik još nije aktivirao račun putem poveznice iz e-maila.</string>
     <string name="users_access_denied">Nemaš ovlasti za upravljanje korisnicima.</string>

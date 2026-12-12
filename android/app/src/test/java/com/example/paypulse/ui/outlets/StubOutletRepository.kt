@@ -2,6 +2,8 @@ package com.example.paypulse.ui.outlets
 
 import com.example.paypulse.domain.outlet.Outlet
 import com.example.paypulse.domain.outlet.OutletCitiesResult
+import com.example.paypulse.domain.outlet.OutletDetailsResult
+import com.example.paypulse.domain.outlet.OutletError
 import com.example.paypulse.domain.outlet.OutletPage
 import com.example.paypulse.domain.outlet.OutletQuery
 import com.example.paypulse.domain.outlet.OutletRepository
@@ -28,6 +30,19 @@ class StubOutletRepository : OutletRepository {
     override suspend fun cities(merchantId: Long): OutletCitiesResult {
         cityRequests += merchantId
         return citiesResult
+    }
+
+    val detailsRequests = mutableListOf<Long>()
+    private val queuedDetails = ArrayDeque<OutletDetailsResult>()
+    var defaultDetailsResult: OutletDetailsResult = OutletDetailsResult.Failure(OutletError.UNKNOWN)
+
+    fun enqueueDetails(vararg results: OutletDetailsResult) {
+        queuedDetails.addAll(results)
+    }
+
+    override suspend fun details(id: Long): OutletDetailsResult {
+        detailsRequests += id
+        return queuedDetails.removeFirstOrNull() ?: defaultDetailsResult
     }
 
     companion object {

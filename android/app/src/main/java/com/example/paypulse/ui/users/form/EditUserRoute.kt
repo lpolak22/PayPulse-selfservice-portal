@@ -35,6 +35,7 @@ fun EditUserRoute(
         onDialogConfirm = viewModel::onDialogConfirm,
         onDialogDismiss = viewModel::onDialogDismiss,
         onBackClick = onBackClick,
+        onRetry = viewModel::onRetry,
         modifier = modifier
     )
 }
