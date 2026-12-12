@@ -16,6 +16,7 @@
 
     <string name="transactions_empty_title">Nema pronađenih transakcija</string>
     <string name="transactions_empty_body">Promijeni filtre ili ih poništi.</string>
+    <string name="transactions_empty_no_filters_body">U zadnjih 7 dana nema transakcija.</string>
     <string name="transactions_clear_filters">Poništi filtre</string>
     <string name="transactions_retry">Pokušaj ponovno</string>
     <string name="transactions_error_network_title">Nema internetske veze</string>
@@ -34,6 +35,7 @@
     <string name="transactions_filter_dates">%1$s – %2$s</string>
     <string name="transactions_filter_auth_code">Autorizacijski kod: %1$s</string>
     <string name="transactions_filter_rrn">RRN: %1$s</string>
+    <string name="transactions_filter_outlet">Prodajno mjesto: %1$s</string>
 
     <string name="transactions_sheet_title">Filtri</string>
     <string name="transactions_clear_all">Poništi sve</string>

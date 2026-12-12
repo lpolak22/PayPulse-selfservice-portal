@@ -47,7 +47,7 @@ fun TransactionsScreen(
                 .padding(padding)
         ) {
             TransactionsHeader(state = state, onEvent = onEvent)
-            TransactionsBody(content = state.content, onEvent = onEvent, modifier = Modifier.weight(1f))
+            TransactionsBody(state = state, onEvent = onEvent, modifier = Modifier.weight(1f))
         }
     }
     state.filterDraft?.let { TransactionFilterSheet(draft = it, onEvent = onEvent) }
@@ -92,11 +92,11 @@ private fun ResultCount(total: Long) {
 }
 
 @Composable
-private fun TransactionsBody(content: TransactionsContent, onEvent: (TransactionsEvent) -> Unit, modifier: Modifier) {
+private fun TransactionsBody(state: TransactionsUiState, onEvent: (TransactionsEvent) -> Unit, modifier: Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        when (content) {
+        when (val content = state.content) {
             TransactionsContent.Loading -> TransactionsSkeleton()
-            TransactionsContent.Empty -> EmptyMessage(onClearFilters = { onEvent(TransactionsEvent.ClearFilters) })
+            TransactionsContent.Empty -> EmptyMessage(canClearFilters = state.canClearFilters, onEvent = onEvent)
             is TransactionsContent.Error -> ErrorMessage(error = content.error, onEvent = onEvent)
             is TransactionsContent.Loaded -> TransactionsList(content = content, onEvent = onEvent)
         }
@@ -104,15 +104,23 @@ private fun TransactionsBody(content: TransactionsContent, onEvent: (Transaction
 }
 
 @Composable
-private fun EmptyMessage(onClearFilters: () -> Unit) {
+private fun EmptyMessage(canClearFilters: Boolean, onEvent: (TransactionsEvent) -> Unit) {
     StatusMessage(
         icon = R.drawable.ic_inbox,
         title = stringResource(R.string.transactions_empty_title),
-        body = stringResource(R.string.transactions_empty_body),
-        modifier = Modifier.verticalScroll(rememberScrollState())
-    ) {
-        MessageButton(text = stringResource(R.string.transactions_clear_filters), onClick = onClearFilters)
-    }
+        body = stringResource(if (canClearFilters) R.string.transactions_empty_body else R.string.transactions_empty_no_filters_body),
+        modifier = Modifier.verticalScroll(rememberScrollState()),
+        action = if (canClearFilters) {
+            { ClearFiltersButton(onEvent) }
+        } else {
+            null
+        }
+    )
+}
+
+@Composable
+private fun ClearFiltersButton(onEvent: (TransactionsEvent) -> Unit) {
+    MessageButton(text = stringResource(R.string.transactions_clear_filters), onClick = { onEvent(TransactionsEvent.ClearFilters) })
 }
 
 @Composable

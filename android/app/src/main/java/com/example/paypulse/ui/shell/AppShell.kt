@@ -63,12 +63,11 @@ fun AppShell(user: User, onLogoutClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
-private fun NavDestination.toDrawerItem(): DrawerItem? =
-    if (hasRoute(ShellRoute.MerchantDetails::class)) {
-        DrawerItem.MERCHANTS
-    } else {
-        DrawerItem.entries.firstOrNull { item -> hierarchy.any { it.hasRoute(item.route::class) } }
-    }
+internal fun NavDestination.toDrawerItem(): DrawerItem? = when {
+    hasRoute(ShellRoute.MerchantDetails::class) -> DrawerItem.MERCHANTS
+    hasRoute(ShellRoute.OutletTransactions::class) -> DrawerItem.TRANSACTIONS
+    else -> DrawerItem.entries.firstOrNull { item -> hierarchy.any { it.hasRoute(item.route::class) } }
+}
 
 @Composable
 private fun AppLinkNavigationEffect(navController: NavHostController) {

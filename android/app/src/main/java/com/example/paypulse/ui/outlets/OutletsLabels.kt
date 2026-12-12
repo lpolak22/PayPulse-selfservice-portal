@@ -32,19 +32,19 @@ fun OutletStatus?.badgeBackground(): Color = badgeColor().copy(alpha = BADGE_BAC
 @DrawableRes
 fun OutletError.icon(): Int = when (this) {
     OutletError.NETWORK -> R.drawable.ic_cloud_off
-    OutletError.MERCHANT_NOT_FOUND, OutletError.UNKNOWN -> R.drawable.ic_error_outline
+    OutletError.MERCHANT_NOT_FOUND, OutletError.OUTLET_NOT_FOUND, OutletError.UNKNOWN -> R.drawable.ic_error_outline
 }
 
 @StringRes
 fun OutletError.title(): Int = when (this) {
     OutletError.NETWORK -> R.string.outlets_error_network_title
-    OutletError.MERCHANT_NOT_FOUND -> R.string.outlets_error_not_found_title
+    OutletError.MERCHANT_NOT_FOUND, OutletError.OUTLET_NOT_FOUND -> R.string.outlets_error_not_found_title
     OutletError.UNKNOWN -> R.string.outlets_error_unknown_title
 }
 
 @StringRes
 fun OutletError.body(): Int = when (this) {
     OutletError.NETWORK -> R.string.outlets_error_network_body
-    OutletError.MERCHANT_NOT_FOUND -> R.string.outlets_error_not_found_body
+    OutletError.MERCHANT_NOT_FOUND, OutletError.OUTLET_NOT_FOUND -> R.string.outlets_error_not_found_body
     OutletError.UNKNOWN -> R.string.outlets_error_unknown_body
 }

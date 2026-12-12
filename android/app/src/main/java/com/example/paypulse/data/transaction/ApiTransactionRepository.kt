@@ -39,6 +39,7 @@ class ApiTransactionRepository(private val transactionApi: TransactionApi) : Tra
         salesChannel = filters.salesChannels.names(),
         authCode = filters.authCode,
         rrn = filters.rrn,
+        outletId = filters.outlet?.id,
         sort = sort.field.name.lowercase(Locale.ROOT),
         direction = sort.direction.name.lowercase(Locale.ROOT),
         page = page,
