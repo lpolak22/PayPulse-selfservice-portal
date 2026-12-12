@@ -1,5 +1,6 @@
 package com.example.paypulse.ui.shell
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +21,7 @@ import com.example.paypulse.ui.users.UserManagementNavHost
 fun AppShellNavHost(
     navController: NavHostController,
     user: User,
+    dashboardScrollState: ScrollState,
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -28,7 +30,8 @@ fun AppShellNavHost(
             DashboardRoute(
                 firstName = user.firstName,
                 onMenuClick = onMenuClick,
-                onShowAllTransactions = { navController.navigateToTopLevel(ShellRoute.Transactions) }
+                onShowAllTransactions = { navController.navigateToTopLevel(ShellRoute.Transactions) },
+                scrollState = dashboardScrollState
             )
         }
         merchantsDestinations(navController = navController, onMenuClick = onMenuClick)
