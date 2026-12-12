@@ -99,18 +99,18 @@ private fun UsersContent(
         state.isError -> UsersLoadError(onRetry = onRetry)
         state.users.isEmpty() && isSearching -> EmptyMessage(stringResource(R.string.users_search_empty))
         state.users.isEmpty() -> EmptyMessage(stringResource(R.string.users_empty))
-        else -> UsersList(users = state.users, onUserClick = onUserClick)
+        else -> UsersList(users = state.users, currentUserId = state.currentUserId, onUserClick = onUserClick)
     }
 }
 
 @Composable
-private fun UsersList(users: List<User>, onUserClick: (Long) -> Unit) {
+private fun UsersList(users: List<User>, currentUserId: Long?, onUserClick: (Long) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 8.dp, bottom = 88.dp)
     ) {
         items(users, key = { it.id }) { user ->
-            UserRow(user = user, onClick = { onUserClick(user.id) })
+            UserRow(user = user, isCurrentUser = user.id == currentUserId, onClick = { onUserClick(user.id) })
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
     }

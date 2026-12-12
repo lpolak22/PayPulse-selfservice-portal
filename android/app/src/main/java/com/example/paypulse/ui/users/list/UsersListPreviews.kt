@@ -37,6 +37,14 @@ private fun UsersListPreview() {
     PreviewScreen(UsersListUiState(isLoading = false, users = previewUsers, totalCount = previewUsers.size))
 }
 
+@Preview(name = "Own account marked", showBackground = true)
+@Composable
+private fun UsersListOwnAccountPreview() {
+    PreviewScreen(
+        UsersListUiState(isLoading = false, users = previewUsers, totalCount = previewUsers.size, currentUserId = 1)
+    )
+}
+
 @Preview(name = "No search results", showBackground = true)
 @Composable
 private fun UsersListNoResultsPreview() {

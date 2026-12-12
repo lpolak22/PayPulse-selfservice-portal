@@ -5,6 +5,7 @@ import com.example.paypulse.data.remote.createApiJson
 import com.example.paypulse.data.remote.createRetrofit
 import com.example.paypulse.domain.user.EmailAlreadyExistsException
 import com.example.paypulse.domain.user.LastActiveAdminException
+import com.example.paypulse.domain.user.SelfActionNotAllowedException
 import com.example.paypulse.domain.user.UserDraft
 import com.example.paypulse.domain.user.UserNotFoundException
 import com.example.paypulse.domain.user.UserRequestFailedException
@@ -25,7 +26,6 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -200,13 +200,13 @@ class ApiUserRepositoryTest {
     }
 
     @Test
-    fun updateUser_withoutPhone_omitsPhone() = runTest {
+    fun updateUser_emptiedPhone_sendsEmptyPhone() = runTest {
         server.enqueue(200, userJson(5))
         server.enqueue(200, pageJson(listOf(userJson(5)), total = 1))
 
         repository.updateUser(5, draft.copy(phone = null), UserStatus.ACTIVE)
 
-        assertFalse(requestJson(0).containsKey("phone"))
+        assertEquals("", requestJson(0).getValue("phone").jsonPrimitive.content)
     }
 
     @Test
@@ -272,6 +272,20 @@ class ApiUserRepositoryTest {
         server.enqueue(409, errorJson("LAST_ADMIN"))
 
         assertThrowsSuspend<LastActiveAdminException> { repository.deleteUser(5) }
+    }
+
+    @Test
+    fun updateUser_selfAction_throwsSelfActionNotAllowed() = runTest {
+        server.enqueue(409, errorJson("SELF_ACTION_NOT_ALLOWED"))
+
+        assertThrowsSuspend<SelfActionNotAllowedException> { repository.updateUser(5, draft, UserStatus.INACTIVE) }
+    }
+
+    @Test
+    fun deleteUser_selfAction_throwsSelfActionNotAllowed() = runTest {
+        server.enqueue(409, errorJson("SELF_ACTION_NOT_ALLOWED"))
+
+        assertThrowsSuspend<SelfActionNotAllowedException> { repository.deleteUser(5) }
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.example.paypulse.R
 import com.example.paypulse.domain.user.EmailAlreadyExistsException
 import com.example.paypulse.domain.user.FieldError
 import com.example.paypulse.domain.user.LastActiveAdminException
+import com.example.paypulse.domain.user.SelfActionNotAllowedException
 import com.example.paypulse.domain.user.UserField
 import com.example.paypulse.domain.user.UserRole
 
@@ -37,5 +38,6 @@ internal fun UserFormUiState.withFieldErrors(errors: Map<UserField, FieldError>)
 internal fun UserFormUiState.withSaveError(error: Exception): UserFormUiState = when (error) {
     is EmailAlreadyExistsException -> copy(isSaving = false, emailError = R.string.users_error_email_exists)
     is LastActiveAdminException -> copy(isSaving = false, formError = R.string.users_error_last_admin)
+    is SelfActionNotAllowedException -> copy(isSaving = false, formError = R.string.users_error_self_action)
     else -> copy(isSaving = false, formError = R.string.users_error_save_failed)
 }

@@ -48,7 +48,9 @@ fun EditUserScreen(
     Scaffold(
         modifier = modifier,
         topBar = { UserFormTopBar(title = R.string.users_edit_title, onBackClick = onBackClick) },
-        bottomBar = { if (state.user != null) EditUserBottomBar(state.form, onSaveClick, onDeleteClick) }
+        bottomBar = {
+            if (state.user != null) EditUserBottomBar(state.form, !state.isOwnAccount, onSaveClick, onDeleteClick)
+        }
     ) { padding ->
         val contentModifier = Modifier.fillMaxSize().padding(padding)
         when {
@@ -79,29 +81,41 @@ private fun EditUserContent(
     ) {
         UserHeader(user = user)
         UserFormFields(values = values, state = state.form, onFieldChange = onFieldChange)
-        RoleOptionCards(selected = state.form.role, onSelect = onRoleChange)
-        ActiveSwitchRow(
-            isActive = state.status == UserStatus.ACTIVE,
-            enabled = state.canToggleActive,
-            onActiveChange = onActiveChange
-        )
+        if (!state.isOwnAccount) {
+            RoleOptionCards(selected = state.form.role, onSelect = onRoleChange)
+            ActiveSwitchRow(
+                isActive = state.status == UserStatus.ACTIVE,
+                enabled = state.canToggleActive,
+                onActiveChange = onActiveChange
+            )
+        }
     }
 }
 
 @Composable
-private fun EditUserBottomBar(form: UserFormUiState, onSaveClick: () -> Unit, onDeleteClick: () -> Unit) {
+private fun EditUserBottomBar(
+    form: UserFormUiState,
+    canDelete: Boolean,
+    onSaveClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
     FormBottomBar {
         form.formError?.let { FormErrorText(it) }
         SaveButton(text = R.string.users_save_button, isSaving = form.isSaving, onClick = onSaveClick)
-        TextButton(
-            onClick = onDeleteClick,
-            enabled = !form.isSaving,
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-        ) {
-            Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.users_delete_button))
-        }
+        if (canDelete) DeleteButton(enabled = !form.isSaving, onClick = onDeleteClick)
+    }
+}
+
+@Composable
+private fun DeleteButton(enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+    ) {
+        Icon(painterResource(R.drawable.ic_delete), contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(R.string.users_delete_button))
     }
 }
 
