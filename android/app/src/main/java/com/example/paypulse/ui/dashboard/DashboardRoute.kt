@@ -1,5 +1,7 @@
 package com.example.paypulse.ui.dashboard
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,6 +17,7 @@ fun DashboardRoute(
     onMenuClick: () -> Unit,
     onShowAllTransactions: () -> Unit,
     modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -30,5 +33,11 @@ fun DashboardRoute(
             charts = DashboardChartCallbacks(viewModel::onTrendSelected, viewModel::onBrandSelected, viewModel::onAcquirerSelected)
         )
     }
-    DashboardScreen(state = state, firstName = firstName, actions = actions, modifier = modifier)
+    DashboardScreen(
+        state = state,
+        firstName = firstName,
+        actions = actions,
+        modifier = modifier,
+        scrollState = scrollState
+    )
 }

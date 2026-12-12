@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 fun AppShell(user: User, onLogoutClick: () -> Unit, modifier: Modifier = Modifier) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val navController = rememberNavController()
+    val dashboardScrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val backStackEntry by navController.currentBackStackEntryAsState()
     AppLinkNavigationEffect(navController)
@@ -48,18 +50,14 @@ fun AppShell(user: User, onLogoutClick: () -> Unit, modifier: Modifier = Modifie
                     selectedItem = backStackEntry?.destination?.toDrawerItem(),
                     onItemClick = { item ->
                         scope.launch { drawerState.close() }
-                        navController.navigateToTopLevel(item.route)
+                        scope.launch { navController.openDrawerItem(item, dashboardScrollState) }
                     },
                     onLogoutClick = onLogoutClick
                 )
             }
         }
     ) {
-        AppShellNavHost(
-            navController = navController,
-            user = user,
-            onMenuClick = { scope.launch { drawerState.open() } }
-        )
+        AppShellNavHost(navController, user, dashboardScrollState, onMenuClick = { scope.launch { drawerState.open() } })
     }
 }
 

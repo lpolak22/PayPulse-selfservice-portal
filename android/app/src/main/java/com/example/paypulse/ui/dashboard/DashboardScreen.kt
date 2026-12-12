@@ -1,5 +1,6 @@
 package com.example.paypulse.ui.dashboard
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,8 @@ fun DashboardScreen(
     state: DashboardUiState,
     firstName: String,
     actions: DashboardActions,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState()
 ) {
     Scaffold(
         modifier = modifier,
@@ -51,17 +53,17 @@ fun DashboardScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            DashboardBody(state = state, firstName = firstName, actions = actions)
+            DashboardBody(state = state, firstName = firstName, actions = actions, scrollState = scrollState)
         }
     }
 }
 
 @Composable
-private fun DashboardBody(state: DashboardUiState, firstName: String, actions: DashboardActions) {
+private fun DashboardBody(state: DashboardUiState, firstName: String, actions: DashboardActions, scrollState: ScrollState) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

@@ -1,5 +1,6 @@
 package com.example.paypulse.ui.shell
 
+import androidx.compose.foundation.ScrollState
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -11,6 +12,11 @@ internal fun NavHostController.navigateToTopLevel(route: ShellRoute) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+internal suspend fun NavHostController.openDrawerItem(item: DrawerItem, dashboardScrollState: ScrollState) {
+    navigateToTopLevel(item.route)
+    if (item == DrawerItem.HOME) dashboardScrollState.animateScrollTo(0)
 }
 
 internal fun NavHostController.navigateFrom(entry: NavBackStackEntry, route: ShellRoute) {
