@@ -38,6 +38,7 @@ public class SecurityConfig {
             pathPattern("/api/swagger-ui/**"),
             pathPattern("/swagger-ui/**"),
             pathPattern("/swagger-ui.html"),
+            pathPattern(HttpMethod.GET, "/api/health"),
             pathPattern(HttpMethod.POST, "/api/auth/login"),
             pathPattern(HttpMethod.POST, "/api/auth/refresh"),
             pathPattern(HttpMethod.POST, "/api/auth/logout"),

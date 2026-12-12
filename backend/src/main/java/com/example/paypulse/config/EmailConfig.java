@@ -11,7 +11,7 @@ import org.thymeleaf.templatemode.TemplateMode;
 
 @Configuration
 @EnableAsync
-@EnableConfigurationProperties(EmailProperties.class)
+@EnableConfigurationProperties({EmailProperties.class, GmailApiProperties.class})
 @PropertySource("classpath:email.properties")
 public class EmailConfig {
 

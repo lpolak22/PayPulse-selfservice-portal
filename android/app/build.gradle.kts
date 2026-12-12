@@ -13,9 +13,16 @@ val localProperties = Properties().apply {
     }
 }
 
-val debugApiBaseUrl = localProperties.getProperty("paypulse.apiBaseUrl", "http://10.0.2.2:8080")
-    .trim()
-    .trimEnd('/') + "/"
+fun apiBaseUrl(url: String) = url.trim().trimEnd('/') + "/"
+
+val debugApiBaseUrl = apiBaseUrl(localProperties.getProperty("paypulse.apiBaseUrl", "http://10.0.2.2:8080"))
+
+val releaseApiBaseUrl = apiBaseUrl(
+    localProperties.getProperty("paypulse.releaseApiBaseUrl")
+        ?: providers.gradleProperty("paypulse.releaseApiBaseUrl").getOrElse("https://api.paypulse.invalid")
+)
+
+val releaseStoreFile: String? = localProperties.getProperty("paypulse.release.storeFile")
 
 android {
     namespace = "com.example.paypulse"
@@ -33,12 +40,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile)
+                storePassword = localProperties.getProperty("paypulse.release.storePassword")
+                keyAlias = localProperties.getProperty("paypulse.release.keyAlias")
+                keyPassword = localProperties.getProperty("paypulse.release.keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "API_BASE_URL", "\"$debugApiBaseUrl\"")
         }
         release {
-            buildConfigField("String", "API_BASE_URL", "\"https://api.paypulse.invalid/\"")
+            buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

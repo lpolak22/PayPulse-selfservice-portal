@@ -131,6 +131,19 @@ class PublicRoutesApiTest extends ApiIntegrationTest {
     }
 
     @Test
+    void theHealthCheckAnswersWithoutAToken() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("staleHeaders")
+    void theHealthCheckIgnoresAStaleHeader(String authorization) throws Exception {
+        withHeader(authorization, get("/api/health")).andExpect(status().isOk());
+    }
+
+    @Test
     void aValidTokenOfAnotherUserDoesNotChangeWhoLogsIn() throws Exception {
         TestUser other = fixtures.user(organisationId, UserRole.ADMIN, UserStatus.ACTIVE);
 

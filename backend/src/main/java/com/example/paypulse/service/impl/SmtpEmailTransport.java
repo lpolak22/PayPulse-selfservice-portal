@@ -3,13 +3,12 @@ package com.example.paypulse.service.impl;
 import com.example.paypulse.config.EmailProperties;
 import com.example.paypulse.dto.email.OutgoingEmail;
 import com.example.paypulse.service.EmailTransport;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
-
 @Component
+@ConditionalOnProperty(name = "email.transport", havingValue = "smtp", matchIfMissing = true)
 public class SmtpEmailTransport implements EmailTransport {
 
     private final JavaMailSender mailSender;
@@ -22,13 +21,6 @@ public class SmtpEmailTransport implements EmailTransport {
 
     @Override
     public void deliver(OutgoingEmail email) {
-        mailSender.send(mimeMessage -> {
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage,
-                    MimeMessageHelper.MULTIPART_MODE_RELATED, StandardCharsets.UTF_8.name());
-            helper.setFrom(properties.fromAddress(), properties.fromName());
-            helper.setTo(email.to());
-            helper.setSubject(email.subject());
-            helper.setText(email.text(), email.html());
-        });
+        mailSender.send(mimeMessage -> MimeEmails.fill(mimeMessage, email, properties));
     }
 }
