@@ -1,390 +1,107 @@
 <mxfile host="Electron">
-  <diagram id="paypulse-architecture" name="System architecture (module level)">
-    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2700" pageHeight="1500" math="0" shadow="0">
+  <diagram id="paypulse-architecture" name="System architecture">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2800" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;" value="&lt;b&gt;PayPulse Self-Service Portal&lt;/b&gt;&amp;nbsp;system architecture · client–server, layered REST backend (module level)" vertex="1">
-          <mxGeometry x="40" y="10" width="1500" height="36" as="geometry" />
-        </mxCell>
-        <mxCell id="user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=11;" value="Merchant user&lt;br&gt;(ADMIN / USER)" vertex="1">
-          <mxGeometry x="50" y="130" width="30" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="android" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=14;swimlaneFillColor=none;" value="Android app&amp;nbsp;&amp;nbsp;(Kotlin · Jetpack Compose · MVVM · Gradle modules :app · :core · :report-pdf · :report-csv · :report-fake)" vertex="1">
-          <mxGeometry x="140" y="60" width="1010" height="1275" as="geometry" />
-        </mxCell>
-        <mxCell id="a_ui" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value=":app · ui&amp;nbsp;&amp;nbsp;(screens + ViewModels)" vertex="1">
-          <mxGeometry x="20" y="40" width="300" height="950" as="geometry" />
-        </mxCell>
-        <mxCell id="a_domain" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value=":app · domain&amp;nbsp;&amp;nbsp;(models + repository interfaces)" vertex="1">
-          <mxGeometry x="345" y="40" width="250" height="950" as="geometry" />
-        </mxCell>
-        <mxCell id="a_data" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value=":app · data&amp;nbsp;&amp;nbsp;(repository implementations)" vertex="1">
-          <mxGeometry x="620" y="40" width="370" height="950" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_app" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.app&lt;/b&gt;&lt;br&gt;AppViewModel · AppRoute&lt;br&gt;root navigation, session, paypulse:// links" vertex="1">
-          <mxGeometry x="20" y="40" width="260" height="45" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_shell" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.shell&lt;/b&gt;&lt;br&gt;AppShell · AppDrawer · AppShellNavHost&lt;br&gt;side menu by role · Info, Support, Settings: Coming soon" vertex="1">
-          <mxGeometry x="20" y="115" width="260" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_login" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.auth.login&lt;/b&gt;&lt;br&gt;login, attempts left, lock time" vertex="1">
-          <mxGeometry x="20" y="204" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_activation" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.auth.activation · passwordreset&lt;/b&gt;&lt;br&gt;first password · forgotten password, from the e-mail link" vertex="1">
-          <mxGeometry x="20" y="284" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_dashboard" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.dashboard&lt;/b&gt;&lt;br&gt;summary tiles · charts · latest transactions" vertex="1">
-          <mxGeometry x="20" y="362" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_transactions" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.transactions&lt;/b&gt;&lt;br&gt;list · filter sheet · details · saved state" vertex="1">
-          <mxGeometry x="20" y="440" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_users" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.users&lt;/b&gt;&lt;br&gt;list · new / edit user (Admin)" vertex="1">
-          <mxGeometry x="20" y="518" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_merchants" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.merchants · outlets · terminals&lt;/b&gt;&lt;br&gt;merchant list and details · outlets by city · terminals" vertex="1">
-          <mxGeometry x="20" y="596" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_reports" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.reports&lt;/b&gt;&lt;br&gt;new report · preview · save to Downloads · share" vertex="1">
-          <mxGeometry x="20" y="752" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="ui_shared" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;ui.components · charts · theme&lt;/b&gt;&lt;br&gt;shared by all screens" vertex="1">
-          <mxGeometry x="20" y="674" width="260" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="d_auth" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.auth&lt;/b&gt;&lt;br&gt;AuthRepository · SessionState&lt;br&gt;PasswordPolicy · LoginError" vertex="1">
-          <mxGeometry x="20" y="200" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_activation" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.activation · passwordreset&lt;/b&gt;&lt;br&gt;ActivationRepository&lt;br&gt;PasswordResetRepository" vertex="1">
-          <mxGeometry x="20" y="280" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_dashboard" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.dashboard&lt;/b&gt;&lt;br&gt;DashboardRepository&lt;br&gt;DashboardSummary · DateRange" vertex="1">
-          <mxGeometry x="20" y="358" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_transaction" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.transaction&lt;/b&gt;&lt;br&gt;TransactionRepository · DetailsRepository&lt;br&gt;TransactionQuery · filters · sort" vertex="1">
-          <mxGeometry x="20" y="436" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_user" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.user&lt;/b&gt;&lt;br&gt;UserRepository · User&lt;br&gt;UserDraftValidator" vertex="1">
-          <mxGeometry x="20" y="514" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_merchant" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.merchant · outlet · terminal&lt;/b&gt;&lt;br&gt;Merchant / Outlet / TerminalRepository&lt;br&gt;queries, pages, statuses" vertex="1">
-          <mxGeometry x="20" y="592" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="d_report" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;domain.report&lt;/b&gt;&lt;br&gt;ReportRepository · StoredReport&lt;br&gt;ReportSaveResult" vertex="1">
-          <mxGeometry x="20" y="748" width="210" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="container" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;AppContainer&lt;/b&gt;&lt;br&gt;manual DI: builds Retrofit APIs and repositories" vertex="1">
-          <mxGeometry x="20" y="40" width="330" height="45" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_auth" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.auth&lt;/b&gt;&lt;br&gt;ApiAuthRepository · SessionStore&lt;br&gt;EncryptedTokenStorage" vertex="1">
-          <mxGeometry x="20" y="200" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_activation" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.activation · passwordreset&lt;/b&gt;&lt;br&gt;ApiActivationRepository&lt;br&gt;ApiPasswordResetRepository" vertex="1">
-          <mxGeometry x="20" y="280" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_dashboard" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.dashboard&lt;/b&gt;&lt;br&gt;ApiDashboardRepository" vertex="1">
-          <mxGeometry x="20" y="358" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_transaction" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.transaction&lt;/b&gt;&lt;br&gt;ApiTransactionRepository&lt;br&gt;ApiTransactionDetailsRepository" vertex="1">
-          <mxGeometry x="20" y="436" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_user" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.user&lt;/b&gt;&lt;br&gt;ApiUserRepository&lt;br&gt;/api/users" vertex="1">
-          <mxGeometry x="20" y="514" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_merchant" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.merchant · outlet · terminal&lt;/b&gt;&lt;br&gt;ApiMerchant / ApiOutlet /&lt;br&gt;ApiTerminalRepository" vertex="1">
-          <mxGeometry x="20" y="592" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_report" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.report&lt;/b&gt;&lt;br&gt;ApiReportRepository · MediaStore&lt;br&gt;Downloads writer · ReportSharer" vertex="1">
-          <mxGeometry x="20" y="748" width="170" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="a_remote" parent="a_data" style="swimlane;whiteSpace=wrap;html=1;startSize=24;fontSize=11;fontStyle=1;swimlaneFillColor=none;" value="data.remote&amp;nbsp;&amp;nbsp;(Retrofit + OkHttp)" vertex="1">
-          <mxGeometry x="205" y="140" width="150" height="460" as="geometry" />
-        </mxCell>
-        <mxCell id="r_apis" parent="a_remote" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;APIs&lt;/b&gt;&lt;br&gt;AuthApi&lt;br&gt;CurrentUserApi&lt;br&gt;ActivationApi&lt;br&gt;PasswordResetApi&lt;br&gt;DashboardApi&lt;br&gt;TransactionApi&lt;br&gt;UserApi&lt;br&gt;MerchantApi&lt;br&gt;OutletApi&lt;br&gt;TerminalApi&lt;br&gt;ReportApi" vertex="1">
-          <mxGeometry x="10" y="34" width="130" height="190" as="geometry" />
-        </mxCell>
-        <mxCell id="r_http" parent="a_remote" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;HTTP&lt;/b&gt;&lt;br&gt;BearerTokenInterceptor&lt;br&gt;TokenRefresh-&lt;br&gt;Authenticator&lt;br&gt;ErrorResponseParser" vertex="1">
-          <mxGeometry x="10" y="244" width="130" height="90" as="geometry" />
-        </mxCell>
-        <mxCell id="r_dto" parent="a_remote" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;dto · mapper&lt;/b&gt;&lt;br&gt;kotlinx.serialization&lt;br&gt;BigDecimalSerializer" vertex="1">
-          <mxGeometry x="10" y="354" width="130" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="dt_security" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;data.security&lt;/b&gt;&lt;br&gt;KeystoreCipher" vertex="1">
-          <mxGeometry x="20" y="820" width="170" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="keystore" parent="a_data" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=11;" value="Android Keystore" vertex="1">
-          <mxGeometry x="20" y="870" width="80" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="datastore" parent="a_data" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=11;" value="DataStore&lt;br&gt;(tokens)" vertex="1">
-          <mxGeometry x="110" y="870" width="80" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="a_modules" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value="report format modules&amp;nbsp;&amp;nbsp;(separate Gradle modules, found at runtime with ServiceLoader)" vertex="1">
-          <mxGeometry x="20" y="1010" width="970" height="190" as="geometry" />
-        </mxCell>
-        <mxCell id="m_core" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;:core&lt;/b&gt;&lt;br&gt;ReportFormat interface · Report · ReportFilter&lt;br&gt;ReportFormats.available(): ServiceLoader" vertex="1">
-          <mxGeometry x="20" y="40" width="300" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="m_pdf" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;:report-pdf&lt;/b&gt;&amp;nbsp;&amp;nbsp;(runtimeOnly)&lt;br&gt;PdfReportFormat&lt;br&gt;statement, pages, preview" vertex="1">
-          <mxGeometry x="360" y="40" width="180" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="m_csv" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;:report-csv&lt;/b&gt;&amp;nbsp;&amp;nbsp;(runtimeOnly)&lt;br&gt;CsvReportFormat&lt;br&gt;CSV file, table preview" vertex="1">
-          <mxGeometry x="570" y="40" width="180" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="m_fake" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;:report-fake&lt;/b&gt;&lt;br&gt;FakeReportFormat · SampleReport&lt;br&gt;previews and tests" vertex="1">
-          <mxGeometry x="780" y="40" width="170" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="m_note" parent="a_modules" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;" value="&lt;i&gt;:app compiles only against :core. Each format module registers itself in META-INF/services; removing it from app/build.gradle.kts removes the format, and the app still builds and runs.&lt;/i&gt;" vertex="1">
-          <mxGeometry x="20" y="135" width="930" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="a_libs" parent="android" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="Compose · Navigation Compose · Lifecycle ViewModel · Retrofit · OkHttp · kotlinx.serialization · DataStore Preferences · release build: R8, API on the public server (HTTPS)" vertex="1">
-          <mxGeometry x="20" y="1215" width="970" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="backend" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=14;swimlaneFillColor=none;" value="Backend&amp;nbsp;&amp;nbsp;(Spring Boot 4 · Java 21 · REST + JSON · JWT · Docker image on Render)" vertex="1">
-          <mxGeometry x="1260" y="60" width="960" height="1130" as="geometry" />
-        </mxCell>
-        <mxCell id="b_web" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value="web layer" vertex="1">
-          <mxGeometry x="20" y="40" width="290" height="700" as="geometry" />
-        </mxCell>
-        <mxCell id="b_business" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value="business layer" vertex="1">
-          <mxGeometry x="335" y="40" width="290" height="700" as="geometry" />
-        </mxCell>
-        <mxCell id="b_persistence" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value="persistence layer" vertex="1">
-          <mxGeometry x="650" y="40" width="290" height="700" as="geometry" />
-        </mxCell>
-        <mxCell id="security" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;security&lt;/b&gt;&lt;br&gt;JWT resource server (access token)&lt;br&gt;CurrentUser · CurrentOrganisationScope&lt;br&gt;organisation isolation for every query" vertex="1">
-          <mxGeometry x="20" y="40" width="250" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="controllers" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;controller&lt;/b&gt;&lt;br&gt;&lt;br&gt;AuthController&amp;nbsp;&amp;nbsp;/api/auth&lt;br&gt;ActivationController&amp;nbsp;&amp;nbsp;/api/auth/activation&lt;br&gt;PasswordResetController&amp;nbsp;&amp;nbsp;/api/auth/password-reset&lt;br&gt;AppUserController&amp;nbsp;&amp;nbsp;/api/users&lt;br&gt;DashboardController&amp;nbsp;&amp;nbsp;/api/dashboard&lt;br&gt;TransactionController&amp;nbsp;&amp;nbsp;/api/transactions&lt;br&gt;MerchantController&amp;nbsp;&amp;nbsp;/api/merchants&lt;br&gt;OutletController&amp;nbsp;&amp;nbsp;/api/merchants/{id}/outlets&lt;br&gt;and /api/outlets/{id}&lt;br&gt;TerminalController&amp;nbsp;&amp;nbsp;/api/terminals&lt;br&gt;ReportController&amp;nbsp;&amp;nbsp;/api/reports&lt;br&gt;AppLinkController&amp;nbsp;&amp;nbsp;/open/{target}&lt;br&gt;HealthController&amp;nbsp;&amp;nbsp;/api/health" vertex="1">
-          <mxGeometry x="20" y="140" width="250" height="235" as="geometry" />
-        </mxCell>
-        <mxCell id="exception" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;exception&lt;/b&gt;&lt;br&gt;GlobalExceptionHandler · ErrorCode&lt;br&gt;one JSON error format for all endpoints" vertex="1">
-          <mxGeometry x="20" y="410" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="webutil" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;web&lt;/b&gt;&lt;br&gt;ClientIpAddressResolver · AppLinkTarget" vertex="1">
-          <mxGeometry x="20" y="495" width="250" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="openapi" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;OpenAPI / Swagger UI&lt;/b&gt;&lt;br&gt;/api/docs" vertex="1">
-          <mxGeometry x="20" y="565" width="250" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="s_auth" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;service · auth &amp;amp; users&lt;/b&gt;&lt;br&gt;AuthService · UnknownLoginAttemptService&lt;br&gt;AppUserService · LastAdminGuard&lt;br&gt;ActivationService · PasswordResetService&lt;br&gt;Access / Refresh / Activation / Reset tokens&lt;br&gt;PasswordPolicy · NewPasswordValidator&lt;br&gt;RateLimiter · AuditLogService" vertex="1">
-          <mxGeometry x="20" y="40" width="250" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="s_dashboard" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;service · dashboard&lt;/b&gt;&lt;br&gt;DashboardService · DashboardPeriodResolver&lt;br&gt;DashboardSummaryCalculator" vertex="1">
-          <mxGeometry x="20" y="170" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="s_transaction" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;service · transactions&lt;/b&gt;&lt;br&gt;TransactionService · search and details&lt;br&gt;TransactionRangeResolver (max 13 months)" vertex="1">
-          <mxGeometry x="20" y="245" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="s_merchant" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;service · merchants · outlets · terminals&lt;/b&gt;&lt;br&gt;MerchantService · OutletService · TerminalService&lt;br&gt;search by name / ID / OIB · status and city filters&lt;br&gt;outlet and terminal counts" vertex="1">
-          <mxGeometry x="20" y="320" width="250" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="s_report" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;service · reports&lt;/b&gt;&lt;br&gt;ReportService · ReportPeriodResolver&lt;br&gt;report data; the app builds PDF / CSV" vertex="1">
-          <mxGeometry x="20" y="410" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="email" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;e-mail&lt;/b&gt;&lt;br&gt;TemplateEmailService (Thymeleaf templates)&lt;br&gt;EmailDispatcher: async after commit, retries&lt;br&gt;SmtpEmailTransport (JavaMail)&lt;br&gt;AppLinkPageService: /open page → app" vertex="1">
-          <mxGeometry x="20" y="485" width="250" height="85" as="geometry" />
-        </mxCell>
-        <mxCell id="mapper" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;mapper · dto&lt;/b&gt;&lt;br&gt;AppUser · Dashboard · Transaction&lt;br&gt;Merchant · Outlet · Terminal · Report" vertex="1">
-          <mxGeometry x="20" y="590" width="250" height="50" as="geometry" />
-        </mxCell>
-        <mxCell id="repo" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;repository&lt;/b&gt;&lt;br&gt;Spring Data JPA + Specifications&lt;br&gt;OrganisationScope · AppUser / Merchant /&lt;br&gt;Outlet / Terminal Specifications" vertex="1">
-          <mxGeometry x="20" y="40" width="250" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="repo_dashboard" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;repository.dashboard&lt;/b&gt;&lt;br&gt;JdbcClient · native SQL&lt;br&gt;DashboardRules (what counts as turnover)" vertex="1">
-          <mxGeometry x="20" y="170" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="repo_transaction" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;repository.transaction&lt;/b&gt;&lt;br&gt;JdbcClient · dynamic WHERE · sort · paging&lt;br&gt;transaction details" vertex="1">
-          <mxGeometry x="20" y="245" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="model" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;model (JPA entities)&lt;/b&gt;&lt;br&gt;AppUser · Organisation · AuditLog · RefreshToken&lt;br&gt;UnknownLoginAttempt · Merchant · Outlet&lt;br&gt;Terminal · MccCode · Transaction · Acquirer · SyncRun" vertex="1">
-          <mxGeometry x="20" y="320" width="250" height="70" as="geometry" />
-        </mxCell>
-        <mxCell id="repo_report" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;repository.report&lt;/b&gt;&lt;br&gt;JdbcClient · native SQL&lt;br&gt;ReportRules · ReportWhereClause" vertex="1">
-          <mxGeometry x="20" y="410" width="250" height="55" as="geometry" />
-        </mxCell>
-        <mxCell id="seed" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;seed&amp;nbsp;&amp;nbsp;(profile seed, Gradle task seed)&lt;/b&gt;&lt;br&gt;SeedOrchestrator · *SeedService&lt;br&gt;TransactionGenerator: demo data&lt;br&gt;in the same tables" vertex="1">
-          <mxGeometry x="20" y="600" width="250" height="65" as="geometry" />
-        </mxCell>
-        <mxCell id="b_integration" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=26;dashed=1;fontSize=12;swimlaneFillColor=none;" value="integration layer · integration.sevenpay" vertex="1">
-          <mxGeometry x="20" y="760" width="920" height="200" as="geometry" />
-        </mxCell>
-        <mxCell id="client" parent="b_integration" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;7Pay REST client&lt;/b&gt;&lt;br&gt;SevenPayClient → RestSevenPayClient&lt;br&gt;RestClient · X-API-KEY · SevenPayRetry&lt;br&gt;SevenPayPages (all pages)" vertex="1">
-          <mxGeometry x="20" y="40" width="260" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="importer" parent="b_integration" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;importer&amp;nbsp;&amp;nbsp;(Gradle task sevenPayImport)&lt;/b&gt;&lt;br&gt;SevenPayImportService&lt;br&gt;Merchant / Outlet / TerminalImporter&lt;br&gt;upsert by OIB · MID · TID, logs skipped rows" vertex="1">
-          <mxGeometry x="310" y="40" width="280" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="syncjob" parent="b_integration" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;transaction sync&amp;nbsp;&amp;nbsp;(Gradle task sevenPaySync)&lt;/b&gt;&lt;br&gt;SevenPaySyncScheduler: @Scheduled,&lt;br&gt;only with SEVENPAY_SYNC_ENABLED=true&lt;br&gt;status mapping, 978 → EUR, writes sync_run" vertex="1">
-          <mxGeometry x="620" y="40" width="280" height="75" as="geometry" />
-        </mxCell>
-        <mxCell id="i_note" parent="b_integration" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;" value="&lt;i&gt;Imported data belongs to the organisation &quot;7 PAYMENTS d.o.o.&quot;. The 7Pay UAT data has no turnover, so the public server runs with the sync off and shows the seed demo organisations.&lt;/i&gt;" vertex="1">
-          <mxGeometry x="20" y="135" width="880" height="40" as="geometry" />
-        </mxCell>
-        <mxCell id="config" parent="backend" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;config (cross-cutting)&lt;/b&gt;&lt;br&gt;SecurityConfig · JwtConfig · LoginLockoutConfig · PasswordPolicyConfig · ActivationConfig · PasswordResetConfig · EmailConfig · AppLinkConfig · SevenPayConfig · ClockConfig · SchedulingConfig · OpenApiConfig&lt;br&gt;settings from .env locally, from environment variables on Render" vertex="1">
-          <mxGeometry x="20" y="980" width="920" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="postgres" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=11;" value="&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;br&gt;Flyway V1–V14&lt;br&gt;13 tables&lt;br&gt;&lt;br&gt;local: PostgreSQL 18&lt;br&gt;paypulse_db&lt;br&gt;public server: Neon" vertex="1">
-          <mxGeometry x="2320" y="300" width="170" height="220" as="geometry" />
-        </mxCell>
-        <mxCell id="sevenpay" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;7Pay Merchant API&lt;/b&gt;&lt;br&gt;external (UAT)&lt;br&gt;api-uat.7pay.hr/v1&lt;br&gt;/merchants · /salepoints&lt;br&gt;/terminals · /transactions" vertex="1">
-          <mxGeometry x="2320" y="830" width="170" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="mailprovider" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;align=center;verticalAlign=middle;" value="&lt;b&gt;E-mail provider (SMTP)&lt;/b&gt;&lt;br&gt;MAIL_HOST · MAIL_PORT&lt;br&gt;from the environment" vertex="1">
-          <mxGeometry x="2320" y="600" width="170" height="60" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" parent="1" source="user" target="ui_app" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e2" parent="1" source="ui_app" target="ui_shell" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e3" parent="1" source="ui_login" target="d_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e4" parent="1" source="ui_activation" target="d_activation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e5" parent="1" source="ui_dashboard" target="d_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e6" parent="1" source="ui_transactions" target="d_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e7" parent="1" source="ui_users" target="d_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e8" parent="1" source="ui_merchants" target="d_merchant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e8b" parent="1" source="ui_reports" target="d_report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e8c" parent="1" source="ui_reports" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="available formats" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i1" parent="1" source="dt_auth" target="d_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i2" parent="1" source="dt_activation" target="d_activation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i3" parent="1" source="dt_dashboard" target="d_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i4" parent="1" source="dt_transaction" target="d_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i5" parent="1" source="dt_user" target="d_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i6" parent="1" source="dt_merchant" target="d_merchant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i7" parent="1" source="dt_report" target="d_report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i8" parent="1" source="m_pdf" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="implements" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="i9" parent="1" source="m_csv" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="820" y="1180" /><mxPoint x="310" y="1180" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="i10" parent="1" source="m_fake" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=0;endSize=10;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1025" y="1190" /><mxPoint x="290" y="1190" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e9" parent="1" source="dt_auth" target="dt_security" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="957" y="336" /><mxPoint x="957" y="940" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e10" parent="1" source="dt_security" target="keystore" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e11" parent="1" source="dt_auth" target="datastore" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=1;exitY=0.9;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="963" y="343" /><mxPoint x="963" y="960" /><mxPoint x="910" y="960" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e12" parent="1" source="container" target="a_remote" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="builds" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="h1" parent="1" source="a_remote" target="controllers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="HTTPS · JSON&lt;br&gt;Bearer access token" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e13" parent="1" source="security" target="controllers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="authenticated requests" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e14" parent="1" source="controllers" target="s_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e15" parent="1" source="controllers" target="s_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e16" parent="1" source="controllers" target="s_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e17" parent="1" source="controllers" target="s_merchant" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e17b" parent="1" source="controllers" target="s_report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1560" y="357" /><mxPoint x="1560" y="537" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e18" parent="1" source="controllers" target="exception" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;fontSize=9;labelBackgroundColor=#ffffff;" value="errors" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e19" parent="1" source="s_auth" target="repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e20" parent="1" source="s_dashboard" target="repo_dashboard" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e21" parent="1" source="s_transaction" target="repo_transaction" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e22" parent="1" source="s_merchant" target="repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1897" y="455" /><mxPoint x="1897" y="189" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e22b" parent="1" source="s_report" target="repo_report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e23" parent="1" source="s_auth" target="email" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=1;entryY=0.2;entryDx=0;entryDy=0;" value="activation, reset" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1878" y="234" /><mxPoint x="1878" y="602" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e24" parent="1" source="email" target="mailprovider" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="SMTP" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="d1" parent="1" source="repo" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="JPA / Hibernate" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="d2" parent="1" source="repo_dashboard" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="native SQL" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="d3" parent="1" source="repo_transaction" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="native SQL" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="d3b" parent="1" source="repo_report" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;" value="native SQL" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e26" parent="1" source="importer" target="client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e27" parent="1" source="importer" target="repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" value="upsert" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1730" y="810" /><mxPoint x="1897" y="810" /><mxPoint x="1897" y="189" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="e28" parent="1" source="syncjob" target="importer" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;" value="runs first" edge="1">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e29" parent="1" source="syncjob" target="repo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;fontSize=9;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" value="" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2040" y="810" /><mxPoint x="1897" y="810" /><mxPoint x="1897" y="189" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="h2" parent="1" source="client" target="sevenpay" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeWidth=2;fontSize=9;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" value="HTTPS · JSON · X-API-KEY&lt;br&gt;retries · paging" edge="1">
-          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1430" y="1010" /><mxPoint x="2290" y="1010" /><mxPoint x="2290" y="907" /></Array></mxGeometry>
-        </mxCell>
-        <mxCell id="legend" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=24;fontSize=11;swimlaneFillColor=none;" value="&lt;b&gt;Legend&lt;/b&gt;" vertex="1">
-          <mxGeometry x="140" y="1365" width="1010" height="110" as="geometry" />
-        </mxCell>
-        <mxCell id="lg1" parent="legend" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;" value="solid arrow = calls / depends on · thick arrow = network call (HTTP, SMTP, database) · dashed hollow triangle = implements an interface · dashed open arrow = uses / builds · dashed lane = layer or group of modules" vertex="1">
-          <mxGeometry x="10" y="28" width="990" height="34" as="geometry" />
-        </mxCell>
-        <mxCell id="lg2" parent="legend" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=10;" value="Layers only call downwards: ui → domain ← data → REST API → controller → service → repository → PostgreSQL. Every query is limited to the signed-in user's organisation (CurrentOrganisationScope)." vertex="1">
-          <mxGeometry x="10" y="66" width="990" height="40" as="geometry" />
-        </mxCell>
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;" value="&lt;b&gt;PayPulse Self-Service Portal&lt;/b&gt;&amp;nbsp;&amp;nbsp;system architecture" vertex="1"><mxGeometry x="120" y="10" width="1600" height="40" as="geometry" /></mxCell>
+        <mxCell id="user" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fontSize=13;" value="Merchant&lt;br&gt;user" vertex="1"><mxGeometry x="30" y="200" width="40" height="70" as="geometry" /></mxCell>
+        <mxCell id="android" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=36;fontStyle=1;fontSize=16;rounded=1;arcSize=1;swimlaneFillColor=none;strokeColor=#333333;strokeWidth=2;" value="Android app  ·  Kotlin · Jetpack Compose · MVVM" vertex="1"><mxGeometry x="120" y="70" width="1120" height="1010" as="geometry" /></mxCell>
+        <mxCell id="a_ui" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="ui  ·  screens" vertex="1"><mxGeometry x="20" y="50" width="320" height="760" as="geometry" /></mxCell>
+        <mxCell id="a_domain" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="domain  ·  models + interfaces" vertex="1"><mxGeometry x="420" y="50" width="280" height="760" as="geometry" /></mxCell>
+        <mxCell id="a_data" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="data  ·  API implementations" vertex="1"><mxGeometry x="780" y="50" width="320" height="760" as="geometry" /></mxCell>
+        <mxCell id="ui_app" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;App shell&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;navigation, side menu by role&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="d_remote" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.remote&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Retrofit · OkHttp · token refresh&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_0" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Login · Activation&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;password reset&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_0" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;AuthRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_0" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.auth&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiAuthRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_1" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Dashboard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;tiles, charts, latest&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_1" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.dashboard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;DashboardRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_1" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.dashboard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiDashboardRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_2" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Transactions&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;list, filters, details&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_2" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.transaction&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;TransactionRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_2" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.transaction&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiTransactionRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_3" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Merchants&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;outlets, terminals&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_3" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.merchant&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;MerchantRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_3" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.merchant&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiMerchantRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_4" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Users&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;list, new / edit (Admin)&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="500" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_4" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.user&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;UserRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="500" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_4" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.user&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiUserRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="500" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="ui_5" parent="a_ui" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Reports&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;preview, save, share&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="590" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="dm_5" parent="a_domain" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;b&gt;domain.report&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ReportRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="590" width="240" height="56" as="geometry" /></mxCell>
+        <mxCell id="dt_5" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;data.report&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ApiReportRepository&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="590" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="d_store" parent="a_data" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Token storage&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Android Keystore · DataStore&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="680" width="280" height="56" as="geometry" /></mxCell>
+        <mxCell id="a_modules" parent="android" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="report formats  ·  separate Gradle modules, found at runtime" vertex="1"><mxGeometry x="20" y="840" width="1080" height="150" as="geometry" /></mxCell>
+        <mxCell id="m_core" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;:core&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;ReportFormat interface&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="300" height="60" as="geometry" /></mxCell>
+        <mxCell id="m_pdf" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;:report-pdf&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;PDF&lt;/font&gt;" vertex="1"><mxGeometry x="380" y="50" width="200" height="60" as="geometry" /></mxCell>
+        <mxCell id="m_csv" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;:report-csv&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;CSV&lt;/font&gt;" vertex="1"><mxGeometry x="620" y="50" width="200" height="60" as="geometry" /></mxCell>
+        <mxCell id="m_fake" parent="a_modules" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#e1d5e7;strokeColor=#9673a6;" value="&lt;b&gt;:report-fake&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;previews and tests&lt;/font&gt;" vertex="1"><mxGeometry x="860" y="50" width="200" height="60" as="geometry" /></mxCell>
+        <mxCell id="backend" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=36;fontStyle=1;fontSize=16;rounded=1;arcSize=1;swimlaneFillColor=none;strokeColor=#333333;strokeWidth=2;" value="Backend  ·  Spring Boot 4 · Java 21 · Docker on Render" vertex="1"><mxGeometry x="1320" y="70" width="1060" height="910" as="geometry" /></mxCell>
+        <mxCell id="security" parent="backend" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;Security on every request&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;JWT access token · data limited to the user's organisation · one JSON error format&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="1020" height="50" as="geometry" /></mxCell>
+        <mxCell id="b_web" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="web  ·  REST controllers" vertex="1"><mxGeometry x="20" y="130" width="300" height="600" as="geometry" /></mxCell>
+        <mxCell id="b_business" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="business  ·  services" vertex="1"><mxGeometry x="380" y="130" width="300" height="600" as="geometry" /></mxCell>
+        <mxCell id="b_persistence" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="persistence  ·  repositories" vertex="1"><mxGeometry x="740" y="130" width="300" height="600" as="geometry" /></mxCell>
+        <mxCell id="bw_0" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Auth · Users&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/api/auth · /api/users&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_0" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;Auth · User services&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;tokens, lockout, audit log&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bp_0" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;JPA repositories&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;users, tokens, audit log&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="50" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bw_1" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Dashboard&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/api/dashboard&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_1" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;DashboardService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;periods, totals, trend&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bp_1" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Dashboard SQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;JdbcClient · native SQL&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="140" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bw_2" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Transactions&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/api/transactions&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_2" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;TransactionService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;search, filters, details&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bp_2" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Transaction SQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;dynamic WHERE · paging&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="230" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bw_3" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Merchants · Outlets · Terminals&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/api/merchants · /outlets · /terminals&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_3" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;Merchant · Outlet · Terminal&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;search, status, counts&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bp_3" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;JPA + Specifications&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;merchants, outlets, terminals&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="320" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bw_4" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Reports&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/api/reports&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_4" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;ReportService&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;data for PDF / CSV&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bp_4" parent="b_persistence" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#d5e8d4;strokeColor=#82b366;" value="&lt;b&gt;Report SQL&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;JdbcClient · native SQL&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="410" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bw_5" parent="b_web" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;App links · Health · Docs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;/open · /api/health · /api/docs&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="500" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="bb_5" parent="b_business" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;E-mail&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;templates, async, SMTP&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="500" width="260" height="56" as="geometry" /></mxCell>
+        <mxCell id="b_fill" parent="backend" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fontStyle=1;fontSize=13;rounded=1;arcSize=2;swimlaneFillColor=none;strokeColor=#999999;dashed=1;" value="filling the database  ·  Gradle tasks" vertex="1"><mxGeometry x="20" y="760" width="1020" height="130" as="geometry" /></mxCell>
+        <mxCell id="f_seed" parent="b_fill" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;Seed&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;demo organisations and data&lt;/font&gt;" vertex="1"><mxGeometry x="20" y="45" width="220" height="60" as="geometry" /></mxCell>
+        <mxCell id="f_sync" parent="b_fill" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;Transaction sync&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;7Pay transactions, off by default&lt;/font&gt;" vertex="1"><mxGeometry x="300" y="45" width="220" height="60" as="geometry" /></mxCell>
+        <mxCell id="f_import" parent="b_fill" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;7Pay importer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;merchants, outlets, terminals&lt;/font&gt;" vertex="1"><mxGeometry x="560" y="45" width="220" height="60" as="geometry" /></mxCell>
+        <mxCell id="f_client" parent="b_fill" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f5f5f5;strokeColor=#666666;" value="&lt;b&gt;7Pay client&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;REST · retries · paging&lt;/font&gt;" vertex="1"><mxGeometry x="820" y="45" width="180" height="60" as="geometry" /></mxCell>
+        <mxCell id="postgres" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fontSize=13;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;b&gt;PostgreSQL 18&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;Flyway V1–V14 · 13 tables&lt;br&gt;&lt;br&gt;public server: Neon&lt;br&gt;development: local&lt;/font&gt;" vertex="1"><mxGeometry x="2460" y="330" width="220" height="200" as="geometry" /></mxCell>
+        <mxCell id="mail" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;b&gt;E-mail provider&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;SMTP&lt;/font&gt;" vertex="1"><mxGeometry x="2460" y="698" width="220" height="60" as="geometry" /></mxCell>
+        <mxCell id="sevenpay" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;arcSize=12;fillColor=#f8cecc;strokeColor=#b85450;" value="&lt;b&gt;7Pay Merchant API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;external (UAT)&lt;/font&gt;" vertex="1"><mxGeometry x="2460" y="860" width="220" height="90" as="geometry" /></mxCell>
+        <mxCell id="edge1" parent="1" source="user" target="ui_app" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge2" parent="1" source="ui_0" target="dm_0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge3" parent="1" source="dt_0" target="dm_0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge4" parent="1" source="ui_1" target="dm_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge5" parent="1" source="dt_1" target="dm_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge6" parent="1" source="ui_2" target="dm_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge7" parent="1" source="dt_2" target="dm_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge8" parent="1" source="ui_3" target="dm_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge9" parent="1" source="dt_3" target="dm_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge10" parent="1" source="ui_4" target="dm_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge11" parent="1" source="dt_4" target="dm_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge12" parent="1" source="ui_5" target="dm_5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge13" parent="1" source="dt_5" target="dm_5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge14" parent="1" source="ui_5" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="available formats" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge15" parent="1" source="m_pdf" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;exitX=0.5;exitY=1;entryX=0.5;entryY=1;;" value="" edge="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="1045" /><mxPoint x="310" y="1045" /></Array></mxGeometry></mxCell>
+        <mxCell id="edge16" parent="1" source="m_csv" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;exitX=0.5;exitY=1;entryX=0.5;entryY=1;;" value="" edge="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="1045" /><mxPoint x="310" y="1045" /></Array></mxGeometry></mxCell>
+        <mxCell id="edge17" parent="1" source="m_fake" target="m_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=block;endFill=0;endSize=10;strokeColor=#82b366;exitX=0.5;exitY=1;entryX=0.5;entryY=1;;" value="" edge="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="1045" /><mxPoint x="310" y="1045" /></Array></mxGeometry></mxCell>
+        <mxCell id="edge18" parent="1" source="d_remote" target="security" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#b85450;" value="HTTPS · JSON · JWT" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge19" parent="1" source="bw_0" target="bb_0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge20" parent="1" source="bb_0" target="bp_0" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge21" parent="1" source="bw_1" target="bb_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge22" parent="1" source="bb_1" target="bp_1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge23" parent="1" source="bw_2" target="bb_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge24" parent="1" source="bb_2" target="bp_2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge25" parent="1" source="bw_3" target="bb_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge26" parent="1" source="bb_3" target="bp_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge27" parent="1" source="bw_4" target="bb_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge28" parent="1" source="bb_4" target="bp_4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge29" parent="1" source="bw_5" target="bb_5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge30" parent="1" source="b_persistence" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#b85450;exitX=1;exitY=0.5;entryX=0;entryY=0.85;;" value="SQL" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge31" parent="1" source="bb_5" target="mail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#b85450;" value="SMTP" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge32" parent="1" source="f_sync" target="f_import" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="first" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge33" parent="1" source="f_import" target="f_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeColor=#555555;" value="" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge34" parent="1" source="f_client" target="sevenpay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#b85450;" value="HTTPS" edge="1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="edge35" parent="1" source="b_fill" target="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;strokeWidth=3;strokeColor=#b85450;exitX=1;exitY=0.25;entryX=0.5;entryY=1;;" value="" edge="1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2420" y="862" /><mxPoint x="2420" y="600" /><mxPoint x="2570" y="600" /></Array></mxGeometry></mxCell>
+        <mxCell id="legend" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=13;" value="→ calls&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#82b366&quot;&gt;- - ▷&lt;/font&gt; implements&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;font color=&quot;#b85450&quot;&gt;&lt;b&gt;━━▶&lt;/b&gt;&lt;/font&gt; network&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;Layers only call downwards, and every query is limited to the signed-in user's organisation." vertex="1"><mxGeometry x="120" y="1100" width="2560" height="30" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
