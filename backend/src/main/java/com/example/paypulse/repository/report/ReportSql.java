@@ -31,6 +31,18 @@ final class ReportSql {
                AND (%s)
             """.formatted(ReportRules.LISTED_TRANSACTION);
 
+    private static final String AFTER_CURSOR = """
+             AND (t.transaction_at, t.id_transaction) > (
+                 SELECT c.transaction_at, c.id_transaction
+                   FROM transaction c
+                   JOIN terminal ct ON ct.id_terminal = c.id_terminal
+                   JOIN outlet co ON co.id_outlet = ct.id_outlet
+                  WHERE c.id_transaction = :afterId
+                    AND co.id_merchant = :merchantId)
+            """;
+
+    private static final String IN_TIME_ORDER = " ORDER BY t.transaction_at ASC, t.id_transaction ASC";
+
     private ReportSql() {
     }
 
@@ -47,7 +59,14 @@ final class ReportSql {
 
     static String page(ReportWhereClause where) {
         return TransactionRowMapper.SELECT_COLUMNS + MERCHANT_TRANSACTIONS_IN_RANGE + where.sql()
-                + " ORDER BY t.transaction_at ASC, t.id_transaction ASC"
+                + IN_TIME_ORDER
                 + " LIMIT :limit OFFSET :offset";
+    }
+
+    static String transactionsAfter(ReportWhereClause where, boolean afterCursor) {
+        return TransactionRowMapper.SELECT_COLUMNS + MERCHANT_TRANSACTIONS_IN_RANGE + where.sql()
+                + (afterCursor ? AFTER_CURSOR : "")
+                + IN_TIME_ORDER
+                + " LIMIT :limit";
     }
 }

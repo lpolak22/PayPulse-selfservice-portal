@@ -6,6 +6,7 @@ import com.example.paypulse.dto.report.ReportCriteria;
 import com.example.paypulse.dto.report.ReportHeaderResponse;
 import com.example.paypulse.dto.report.ReportResponse;
 import com.example.paypulse.dto.report.ReportRowResponse;
+import com.example.paypulse.dto.report.ReportTransactionPageResponse;
 import com.example.paypulse.dto.transaction.TransactionResponse;
 import com.example.paypulse.exception.ApiException;
 import com.example.paypulse.exception.ErrorCode;
@@ -84,6 +85,23 @@ public class ReportServiceImpl implements ReportService {
         return new ReportResponse(header, rows, reportMapper.toTotals(rows), transactionPage(query, total, pageQuery));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public ReportTransactionPageResponse getTransactions(ReportCriteria criteria, Long afterId, int pageSize) {
+        ReportPeriod period = periodResolver.resolve(criteria.type(), criteria.from(), criteria.to());
+        visibleMerchant(criteria.merchantId());
+        selectedOutlets(criteria.merchantId(), criteria.outletIds());
+        ReportQuery query = toQuery(criteria, period, pageSize + 1, 0);
+        List<TransactionResponse> items = reportRepository.findTransactionsAfter(query, afterId).stream()
+                .map(transactionMapper::toResponse)
+                .toList();
+        if (items.size() <= pageSize) {
+            return new ReportTransactionPageResponse(items, null);
+        }
+        List<TransactionResponse> page = items.subList(0, pageSize);
+        return new ReportTransactionPageResponse(page, page.getLast().id());
+    }
+
     private Merchant visibleMerchant(Long merchantId) {
         return merchantRepository.findOne(organisationScope.merchants().and(MerchantSpecifications.hasId(merchantId)))
                 .orElseThrow(() -> new ResourceNotFoundException("Merchant", merchantId));
@@ -110,6 +128,10 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private ReportQuery toQuery(ReportCriteria criteria, ReportPeriod period, PageQuery pageQuery) {
+        return toQuery(criteria, period, pageQuery.pageSize(), (long) pageQuery.page() * pageQuery.pageSize());
+    }
+
+    private ReportQuery toQuery(ReportCriteria criteria, ReportPeriod period, int limit, long offset) {
         return new ReportQuery(
                 organisationScope.organisationId(),
                 criteria.merchantId(),
@@ -118,8 +140,8 @@ public class ReportServiceImpl implements ReportService {
                 ReportRules.ZONE,
                 period.start(),
                 period.end(),
-                pageQuery.pageSize(),
-                (long) pageQuery.page() * pageQuery.pageSize()
+                limit,
+                offset
         );
     }
 }

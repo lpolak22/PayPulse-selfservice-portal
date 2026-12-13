@@ -28,13 +28,18 @@ private class PagedReportServer : Interceptor {
 
     val urls = mutableListOf<HttpUrl>()
     val pages = mutableMapOf<Int, Pair<Int, String>>()
+    val pagesAfter = mutableMapOf<Long, Pair<Int, String>>()
     var failure: IOException? = null
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         urls += request.url
         failure?.let { throw it }
-        val (code, body) = pages.getValue(request.url.queryParameter("page")!!.toInt())
+        val (code, body) = if (request.url.encodedPath.endsWith("/transactions")) {
+            pagesAfter.getValue(request.url.queryParameter("afterId")!!.toLong())
+        } else {
+            pages.getValue(request.url.queryParameter("page")!!.toInt())
+        }
         return Response.Builder()
             .request(request)
             .protocol(Protocol.HTTP_1_1)
@@ -64,17 +69,37 @@ class ApiReportRepositoryTest {
     }
 
     @Test
-    fun severalPages_areAllLoadedInOrderIntoOneReport() = runTest {
+    fun severalPages_areLoadedWithTheCursorInOrderIntoOneReport() = runTest {
         server.pages[0] = 200 to reportJson(total = 250, transactionIds = ids(1L..100L))
-        server.pages[1] = 200 to reportJson(total = 250, transactionIds = ids(101L..200L), grossTotal = "99.00", page = 1)
-        server.pages[2] = 200 to reportJson(total = 250, transactionIds = ids(201L..250L), grossTotal = "99.00", page = 2)
+        server.pagesAfter[100] = 200 to transactionPageJson(ids(101L..200L), nextAfterId = 200)
+        server.pagesAfter[200] = 200 to transactionPageJson(ids(201L..250L), nextAfterId = null)
 
         val report = (repository.load(filter) as ReportResult.Success).report
 
         assertEquals(ids(1L..250L), report.transactions.map { it.id })
         assertEquals(BigDecimal("30.00"), report.totals.amounts.gross)
-        assertEquals(listOf("0", "1", "2"), server.urls.map { it.queryParameter("page") })
+        assertEquals(
+            listOf("/api/reports", "/api/reports/transactions", "/api/reports/transactions"),
+            server.urls.map { it.encodedPath }
+        )
+        assertEquals(listOf(null, "100", "200"), server.urls.map { it.queryParameter("afterId") })
         assertTrue(server.urls.all { it.queryParameter("pageSize") == "100" })
+    }
+
+    @Test
+    fun cursorPages_sendTheSameFilter() = runTest {
+        server.pages[0] = 200 to reportJson(total = 101, transactionIds = ids(1L..100L))
+        server.pagesAfter[100] = 200 to transactionPageJson(ids(101L..101L), nextAfterId = null)
+
+        repository.load(filter.copy(outletIds = setOf(2, 1)))
+
+        val url = server.urls.last()
+        assertEquals("/api/reports/transactions", url.encodedPath)
+        assertEquals("7", url.queryParameter("merchantId"))
+        assertEquals(listOf("1", "2"), url.queryParameterValues("outletIds"))
+        assertEquals("WEEKLY", url.queryParameter("type"))
+        assertEquals("2026-11-02", url.queryParameter("from"))
+        assertEquals("2026-11-29", url.queryParameter("to"))
     }
 
     @Test
@@ -90,7 +115,7 @@ class ApiReportRepositoryTest {
     @Test
     fun emptyLaterPage_stopsLoading() = runTest {
         server.pages[0] = 200 to reportJson(total = 300, transactionIds = ids(1L..100L))
-        server.pages[1] = 200 to reportJson(total = 300, transactionIds = emptyList(), page = 1)
+        server.pagesAfter[100] = 200 to transactionPageJson(emptyList(), nextAfterId = 100)
 
         val report = (repository.load(filter) as ReportResult.Success).report
 
@@ -152,7 +177,7 @@ class ApiReportRepositoryTest {
     @Test
     fun errorOnLaterPage_failsTheWholeReport() = runTest {
         server.pages[0] = 200 to reportJson(total = 150, transactionIds = ids(1L..100L))
-        server.pages[1] = 404 to errorJson("NOT_FOUND")
+        server.pagesAfter[100] = 404 to errorJson("NOT_FOUND")
 
         assertEquals(ReportResult.Failed(ReportError.NOT_FOUND), repository.load(filter))
     }

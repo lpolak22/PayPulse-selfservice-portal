@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -23,6 +24,34 @@ val releaseApiBaseUrl = apiBaseUrl(
 )
 
 val releaseStoreFile: String? = localProperties.getProperty("paypulse.release.storeFile")
+
+val debugCleartextHosts = listOf("10.0.2.2", "localhost", "127.0.0.1") +
+    listOfNotNull(URI(debugApiBaseUrl).takeIf { it.scheme == "http" }?.host)
+
+abstract class DebugNetworkSecurityConfigTask : DefaultTask() {
+    @get:Input
+    abstract val cleartextHosts: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val file = outputDirectory.file("xml/network_security_config.xml").get().asFile
+        file.parentFile.mkdirs()
+        file.writeText(buildString {
+            appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
+            appendLine("<network-security-config>")
+            appendLine("""    <base-config cleartextTrafficPermitted="false" />""")
+            appendLine("""    <domain-config cleartextTrafficPermitted="true">""")
+            cleartextHosts.get().distinct().forEach {
+                appendLine("""        <domain includeSubdomains="false">$it</domain>""")
+            }
+            appendLine("    </domain-config>")
+            appendLine("</network-security-config>")
+        })
+    }
+}
 
 android {
     namespace = "com.example.paypulse"
@@ -71,6 +100,19 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        val taskName = "generate${variant.name.replaceFirstChar { it.uppercase() }}NetworkSecurityConfig"
+        val generateConfig = tasks.register<DebugNetworkSecurityConfigTask>(taskName) {
+            cleartextHosts.set(debugCleartextHosts)
+        }
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generateConfig,
+            DebugNetworkSecurityConfigTask::outputDirectory
+        )
     }
 }
 

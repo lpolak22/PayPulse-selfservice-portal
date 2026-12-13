@@ -19,4 +19,8 @@ fun transactionJson(id: Long): String = """
     "outletName":"Alpha","terminalId":"T-1","authCode":"A1","rrn":"R1"}
 """
 
+fun transactionPageJson(transactionIds: List<Long>, nextAfterId: Long?): String = """
+    {"items":[${transactionIds.joinToString(",") { transactionJson(it) }}],"nextAfterId":$nextAfterId}
+"""
+
 fun errorJson(code: String): String = """{"code":"$code","message":"x","fieldErrors":[]}"""

@@ -28,6 +28,7 @@ public class SevenPaySyncService {
     private static final Logger log = LoggerFactory.getLogger(SevenPaySyncService.class);
     private static final ZoneId ZAGREB = ZoneId.of("Europe/Zagreb");
     private static final int MAX_ERROR_LENGTH = 1000;
+    private static final int MAX_RETRY_DAYS = 7;
 
     private final SevenPayImportService importService;
     private final SevenPayTransactionSync transactionSync;
@@ -98,10 +99,22 @@ public class SevenPaySyncService {
 
     private LocalDate windowStart(LocalDate until) {
         LocalDate oldest = until.minusDays(syncProperties.initialDays());
-        return syncRunRepository.findFirstByStatusInOrderByStartedAtDesc(List.of(SUCCESS))
-                .map(last -> LocalDate.ofInstant(last.getStartedAt(), ZAGREB).minusDays(syncProperties.overlapDays()))
-                .filter(start -> start.isAfter(oldest))
+        LocalDate afterLastSuccess = lastRunDay(List.of(SUCCESS))
+                .map(day -> day.minusDays(syncProperties.overlapDays()))
                 .orElse(oldest);
+        LocalDate retryLimit = lastRunDay(List.of(SUCCESS, PARTIAL))
+                .map(day -> day.minusDays(MAX_RETRY_DAYS))
+                .orElse(oldest);
+        return latest(oldest, latest(afterLastSuccess, retryLimit));
+    }
+
+    private Optional<LocalDate> lastRunDay(List<String> statuses) {
+        return syncRunRepository.findFirstByStatusInOrderByStartedAtDesc(statuses)
+                .map(last -> LocalDate.ofInstant(last.getStartedAt(), ZAGREB));
+    }
+
+    private static LocalDate latest(LocalDate first, LocalDate second) {
+        return first.isAfter(second) ? first : second;
     }
 
     private Organisation organisation() {

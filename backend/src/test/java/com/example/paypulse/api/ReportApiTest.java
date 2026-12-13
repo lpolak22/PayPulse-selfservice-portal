@@ -4,6 +4,7 @@ import com.example.paypulse.dto.report.ReportOutletResponse;
 import com.example.paypulse.dto.report.ReportResponse;
 import com.example.paypulse.dto.report.ReportRowResponse;
 import com.example.paypulse.dto.report.ReportTotalsResponse;
+import com.example.paypulse.dto.report.ReportTransactionPageResponse;
 import com.example.paypulse.dto.report.ReportType;
 import com.example.paypulse.dto.transaction.TransactionResponse;
 import com.example.paypulse.model.CardBrand;
@@ -44,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ReportApiTest extends ApiIntegrationTest {
 
     private static final String URL = "/api/reports";
+    private static final String TRANSACTIONS_URL = "/api/reports/transactions";
     private static final ZoneId ZAGREB = ZoneId.of("Europe/Zagreb");
     private static final String FROM = "2026-11-04";
     private static final String TO = "2026-11-26";
@@ -328,6 +330,101 @@ class ReportApiTest extends ApiIntegrationTest {
         ReportResponse report = jsonMapper.readValue(body(viewer, weekly()), ReportResponse.class);
 
         assertThat(report.totals().transactionCount()).isEqualTo(5);
+    }
+
+    @Test
+    void readingTransactionsWithTheCursorReturnsEveryTransactionOnceInReportOrder() throws Exception {
+        long sameTimeFirst = transactions.add(sale(alphaTerminal, "2026-11-12T12:00", "1.00"));
+        long sameTimeSecond = transactions.add(sale(betaTerminal, "2026-11-12T12:00", "2.00"));
+        List<Long> expected = ids(report(weekly()));
+        List<Long> read = new ArrayList<>();
+        Long afterId = null;
+        int requests = 0;
+
+        do {
+            MockHttpServletRequestBuilder request = weeklyTransactions().param("pageSize", "3");
+            if (afterId != null) {
+                request.param("afterId", String.valueOf(afterId));
+            }
+            ReportTransactionPageResponse page = transactionPage(request);
+            read.addAll(page.items().stream().map(TransactionResponse::id).toList());
+            afterId = page.nextAfterId();
+            requests++;
+        } while (afterId != null);
+
+        assertThat(read).containsExactlyElementsOf(expected).containsSubsequence(sameTimeFirst, sameTimeSecond);
+        assertThat(requests).isEqualTo((expected.size() + 2) / 3);
+    }
+
+    @Test
+    void lastCursorPageHasNoNextAfterId() throws Exception {
+        List<Long> all = ids(report(weekly()));
+
+        ReportTransactionPageResponse last = transactionPage(weeklyTransactions()
+                .param("afterId", String.valueOf(all.get(all.size() - 2))));
+
+        assertThat(last.items()).extracting(TransactionResponse::id).containsExactly(all.getLast());
+        assertThat(last.nextAfterId()).isNull();
+    }
+
+    @Test
+    void cursorTransactionsUseTheOutletFilterAndMaskCardNumbers() throws Exception {
+        ReportTransactionPageResponse page = transactionPage(weeklyTransactions()
+                .param("outletIds", String.valueOf(beta)));
+
+        assertThat(page.items()).hasSize(3)
+                .allSatisfy(item -> assertThat(item.outletName()).isEqualTo("Beta"))
+                .allSatisfy(item -> assertThat(item.maskedPan()).matches(MASKED_PAN));
+    }
+
+    @Test
+    void cursorOfAnotherMerchantGivesAnEmptyPage() throws Exception {
+        long otherMerchant = merchants.merchant(fixtures.organisation(), "Foreign merchant");
+        long foreignTransaction = transactions.add(sale(terminalIn(merchants.outlet(otherMerchant)),
+                "2026-11-01T00:00", "10.00"));
+
+        ReportTransactionPageResponse page = transactionPage(weeklyTransactions()
+                .param("afterId", String.valueOf(foreignTransaction)));
+
+        assertThat(page.items()).isEmpty();
+        assertThat(page.nextAfterId()).isNull();
+    }
+
+    @Test
+    void cursorEndpointValidatesTheSelectionLikeTheReport() throws Exception {
+        long foreignMerchant = merchants.merchant(fixtures.organisation(), "Foreign merchant");
+
+        expectError(get(TRANSACTIONS_URL).param("merchantId", String.valueOf(foreignMerchant))
+                .param("type", "WEEKLY").param("from", FROM).param("to", TO), 404, "NOT_FOUND");
+        expectError(weeklyTransactions().param("outletIds", String.valueOf(Long.MAX_VALUE)), 404, "NOT_FOUND");
+        expectError(get(TRANSACTIONS_URL).param("merchantId", String.valueOf(merchantId))
+                .param("type", "WEEKLY").param("from", TO).param("to", FROM), 400, "INVALID_PERIOD");
+    }
+
+    @Test
+    void emptyCursorSelectionIsAnEmptyPageNotNoData() throws Exception {
+        ReportTransactionPageResponse page = transactionPage(get(TRANSACTIONS_URL)
+                .param("merchantId", String.valueOf(merchantId)).param("type", "MONTHLY")
+                .param("from", "2026-01-01").param("to", "2026-02-28"));
+
+        assertThat(page.items()).isEmpty();
+        assertThat(page.nextAfterId()).isNull();
+    }
+
+    @Test
+    void cursorRequestWithoutTokenReturnsUnauthorized() throws Exception {
+        mockMvc.perform(weeklyTransactions())
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
+    }
+
+    private MockHttpServletRequestBuilder weeklyTransactions() {
+        return get(TRANSACTIONS_URL).param("merchantId", String.valueOf(merchantId)).param("type", "WEEKLY")
+                .param("from", FROM).param("to", TO);
+    }
+
+    private ReportTransactionPageResponse transactionPage(MockHttpServletRequestBuilder request) throws Exception {
+        return jsonMapper.readValue(body(user, request), ReportTransactionPageResponse.class);
     }
 
     private void addFourWeeksOfTransactions() {

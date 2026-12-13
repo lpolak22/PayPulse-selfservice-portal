@@ -11,4 +11,6 @@ public interface ReportRepository {
     long countTransactions(ReportQuery query);
 
     List<TransactionRow> findTransactionPage(ReportQuery query);
+
+    List<TransactionRow> findTransactionsAfter(ReportQuery query, Long afterId);
 }

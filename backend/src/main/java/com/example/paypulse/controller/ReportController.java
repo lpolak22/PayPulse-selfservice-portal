@@ -5,6 +5,7 @@ import com.example.paypulse.dto.common.ErrorResponse;
 import com.example.paypulse.dto.common.PageQuery;
 import com.example.paypulse.dto.report.ReportCriteria;
 import com.example.paypulse.dto.report.ReportResponse;
+import com.example.paypulse.dto.report.ReportTransactionPageResponse;
 import com.example.paypulse.dto.report.ReportType;
 import com.example.paypulse.repository.report.ReportRules;
 import com.example.paypulse.service.ReportService;
@@ -70,6 +71,37 @@ public class ReportController {
             @RequestParam(required = false) Integer pageSize) {
         return reportService.getReport(new ReportCriteria(merchantId, outletIds, type, from, to),
                 pageQuery(page, pageSize));
+    }
+
+    @GetMapping("/transactions")
+    @Operation(summary = "Get report transactions after a cursor",
+            description = "Lists the transactions of the same selection as GET /api/reports, oldest first, without "
+                    + "the header, rows and totals. Pass the nextAfterId of the previous response as afterId to "
+                    + "read the next page; nextAfterId is null on the last page. Times are UTC.")
+    @ApiResponse(responseCode = "200", description = "One page of transactions")
+    @ApiResponse(responseCode = "400", description = "INVALID_PERIOD: to is before from; "
+            + "RANGE_TOO_LARGE: the range is longer than allowed for the type; "
+            + "BAD_REQUEST: a parameter is missing or has an invalid value",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @ApiResponse(responseCode = "404", description = "NOT_FOUND: the merchant is not in the user's organisation, "
+            + "or an outlet does not belong to the merchant",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    public ReportTransactionPageResponse getReportTransactions(
+            @Parameter(description = "Internal merchant ID (id in the merchant list)")
+            @RequestParam Long merchantId,
+            @Parameter(description = "Outlets of the merchant, comma-separated or repeated; empty means all")
+            @RequestParam(required = false) List<Long> outletIds,
+            @RequestParam ReportType type,
+            @Parameter(description = "First day, inclusive (yyyy-MM-dd)", example = "2026-11-02")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "Last day, inclusive (yyyy-MM-dd)", example = "2026-11-29")
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @Parameter(description = "ID of the last transaction already read; empty starts at the oldest")
+            @RequestParam(required = false) Long afterId,
+            @Parameter(description = "Transactions per page, default 100, at most 100")
+            @RequestParam(required = false) Integer pageSize) {
+        return reportService.getTransactions(new ReportCriteria(merchantId, outletIds, type, from, to), afterId,
+                pageQuery(0, pageSize).pageSize());
     }
 
     private static PageQuery pageQuery(Integer page, Integer pageSize) {

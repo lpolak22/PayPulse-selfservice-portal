@@ -93,8 +93,26 @@ class ReportSqlTest {
                 .doesNotContain("'pan'", "card_number");
     }
 
+    @Test
+    void transactionsAfterCursorContinueAfterTheCursorTransactionOfTheMerchant() {
+        assertThat(ReportSql.transactionsAfter(SOME_OUTLETS, true))
+                .startsWith(TransactionRowMapper.SELECT_COLUMNS)
+                .contains(SOME_OUTLETS.sql() + " AND (t.transaction_at, t.id_transaction) > (")
+                .contains("WHERE c.id_transaction = :afterId", "AND co.id_merchant = :merchantId")
+                .endsWith(" ORDER BY t.transaction_at ASC, t.id_transaction ASC LIMIT :limit")
+                .doesNotContain("OFFSET", "GROUP BY");
+    }
+
+    @Test
+    void transactionsWithoutCursorStartAtTheOldest() {
+        assertThat(ReportSql.transactionsAfter(ALL_OUTLETS, false))
+                .doesNotContain(":afterId")
+                .endsWith(" ORDER BY t.transaction_at ASC, t.id_transaction ASC LIMIT :limit");
+    }
+
     private static List<String> allQueries(ReportWhereClause where) {
-        return List.of(ReportSql.rows(where), ReportSql.count(where), ReportSql.page(where));
+        return List.of(ReportSql.rows(where), ReportSql.count(where), ReportSql.page(where),
+                ReportSql.transactionsAfter(where, true), ReportSql.transactionsAfter(where, false));
     }
 
     private static ReportWhereClause where(List<Long> outletIds) {

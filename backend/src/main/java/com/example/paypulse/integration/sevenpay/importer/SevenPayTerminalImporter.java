@@ -53,10 +53,12 @@ public class SevenPayTerminalImporter {
         Long organisationId = organisation.getIdOrganisation();
         Map<String, Outlet> outletsByMid = outletRepository.findAll(OrganisationScope.outlets(organisationId))
                 .stream()
-                .collect(Collectors.toMap(Outlet::getSourceId, Function.identity()));
+                .filter(outlet -> outlet.getSourceId() != null)
+                .collect(Collectors.toMap(Outlet::getSourceId, Function.identity(), (first, second) -> first));
         Map<String, Terminal> terminalsByTid = terminalRepository.findAll(OrganisationScope.terminals(organisationId))
                 .stream()
-                .collect(Collectors.toMap(Terminal::getSourceId, Function.identity()));
+                .filter(terminal -> terminal.getSourceId() != null)
+                .collect(Collectors.toMap(Terminal::getSourceId, Function.identity(), (first, second) -> first));
         Map<String, MccCode> mccCodes = new HashMap<>();
         Map<Outcome, Integer> counts = new EnumMap<>(Outcome.class);
         Set<String> ignoredTids = new HashSet<>();

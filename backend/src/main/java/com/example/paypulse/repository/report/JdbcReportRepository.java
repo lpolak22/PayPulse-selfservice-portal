@@ -52,6 +52,18 @@ public class JdbcReportRepository implements ReportRepository {
                 .list();
     }
 
+    @Override
+    public List<TransactionRow> findTransactionsAfter(ReportQuery query, Long afterId) {
+        ReportWhereClause where = ReportWhereClause.of(query);
+        JdbcClient.StatementSpec statement = jdbcClient.sql(ReportSql.transactionsAfter(where, afterId != null))
+                .params(where.params())
+                .param("limit", query.limit());
+        if (afterId != null) {
+            statement = statement.param("afterId", afterId);
+        }
+        return statement.query(TRANSACTION_ROW_MAPPER).list();
+    }
+
     private static ReportRowData toRowData(ResultSet rs) throws SQLException {
         return new ReportRowData(
                 rs.getObject("period_start", LocalDateTime.class).toLocalDate(),

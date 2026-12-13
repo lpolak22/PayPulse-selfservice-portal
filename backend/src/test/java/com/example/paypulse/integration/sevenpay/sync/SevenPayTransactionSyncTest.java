@@ -218,6 +218,21 @@ class SevenPayTransactionSyncTest extends ApiIntegrationTest {
         assertThat(stored(id)).isTrue();
     }
 
+    @Test
+    void partialRunsWithoutSuccessRetryOnlyTheLastSevenDays() {
+        jdbc.update("delete from sync_run");
+        syncRunAt("PARTIAL", Instant.now().minus(1, ChronoUnit.HOURS));
+        String recent = add(details(unique("TX"), softPosTid, "sale", "valid", "visa",
+                LocalDate.now(ZAGREB).minusDays(6).atTime(10, 15)));
+        String tooOld = add(details(unique("TX"), softPosTid, "sale", "valid", "visa",
+                LocalDate.now(ZAGREB).minusDays(10).atTime(10, 15)));
+
+        syncService().runOnce().orElseThrow();
+
+        assertThat(stored(recent)).isTrue();
+        assertThat(stored(tooOld)).isFalse();
+    }
+
     private SyncCounts sync() {
         return sync(DAY);
     }
