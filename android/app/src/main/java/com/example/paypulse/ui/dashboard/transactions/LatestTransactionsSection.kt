@@ -25,13 +25,14 @@ fun LatestTransactionsSection(
     transactions: List<LatestTransaction>,
     today: LocalDate,
     onShowAll: () -> Unit,
+    onTransactionClick: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (transactions.isEmpty()) return
     val rows = remember(transactions, today) { transactions.map { it.toRowModel(today) } }
     Column(modifier = modifier.fillMaxWidth()) {
         SectionHeader(onShowAll = onShowAll)
-        rows.forEach { row -> LatestTransactionRow(row = row) }
+        rows.forEach { row -> LatestTransactionRow(row = row, onClick = onTransactionClick) }
     }
 }
 

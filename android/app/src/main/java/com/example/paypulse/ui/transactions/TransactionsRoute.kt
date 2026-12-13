@@ -7,13 +7,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.paypulse.domain.transaction.OutletFilter
 
 @Composable
 fun TransactionsRoute(
     onMenuClick: () -> Unit,
     onTransactionClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory)
+    initialOutlet: OutletFilter? = null,
+    viewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.factory(initialOutlet))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnMenuClick by rememberUpdatedState(onMenuClick)

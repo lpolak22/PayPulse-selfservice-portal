@@ -205,7 +205,7 @@ class ActivationApiTest extends ApiIntegrationTest {
     }
 
     static Stream<String> passwordsBCryptCannotHash() {
-        return Stream.of("Aa1" + "x".repeat(70), "Aa1" + "š".repeat(35), "Aa1" + "x".repeat(10_000));
+        return Stream.of("Aa1!" + "x".repeat(69), "Aa1!" + "š".repeat(35), "Aa1!" + "x".repeat(10_000));
     }
 
     @ParameterizedTest
@@ -219,7 +219,7 @@ class ActivationApiTest extends ApiIntegrationTest {
 
     @Test
     void aPasswordOfExactlyTheBCryptLimitWorks() throws Exception {
-        String password = "Aa1" + "x".repeat(69);
+        String password = "Aa1!" + "x".repeat(68);
 
         activate(linkFor(pending), password).andExpect(status().isNoContent());
 

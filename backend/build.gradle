@@ -64,6 +64,8 @@ configurations {
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+	implementation 'org.thymeleaf:thymeleaf'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
@@ -96,6 +98,32 @@ tasks.register('seed', org.springframework.boot.gradle.tasks.run.BootRun) {
 	classpath = sourceSets.main.runtimeClasspath
 	mainClass = 'com.example.paypulse.PaypulseApplication'
 	systemProperty 'spring.profiles.active', 'seed'
+	environment loadDotEnv()
+}
+
+tasks.register('shiftSeedDates', JavaExec) {
+	group = 'database'
+	description = 'Moves the seed transactions forward so the newest one is now'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.paypulse.seed.SeedDateShift'
+	environment loadDotEnv()
+}
+
+tasks.register('sevenPayImport', org.springframework.boot.gradle.tasks.run.BootRun) {
+	group = 'database'
+	description = 'Import merchants from the 7Pay API into the 7Pay organisation'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.paypulse.PaypulseApplication'
+	systemProperty 'spring.profiles.active', 'sevenpay-import'
+	environment loadDotEnv()
+}
+
+tasks.register('sevenPaySync', org.springframework.boot.gradle.tasks.run.BootRun) {
+	group = 'database'
+	description = 'Run the 7Pay import and transaction sync once and record it in sync_run'
+	classpath = sourceSets.main.runtimeClasspath
+	mainClass = 'com.example.paypulse.PaypulseApplication'
+	systemProperty 'spring.profiles.active', 'sevenpay-sync'
 	environment loadDotEnv()
 }
 

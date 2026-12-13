@@ -7,6 +7,7 @@ public record PasswordPolicyProperties(
         int minLength,
         boolean requireUppercase,
         boolean requireLowercase,
-        boolean requireDigit
+        boolean requireDigit,
+        boolean requireSpecial
 ) {
 }

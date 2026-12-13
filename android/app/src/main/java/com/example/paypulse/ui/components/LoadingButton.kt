@@ -19,11 +19,12 @@ fun LoadingButton(
     loadingDescription: String,
     isLoading: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     Button(
         onClick = onClick,
-        enabled = !isLoading,
+        enabled = enabled && !isLoading,
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp)
     ) {

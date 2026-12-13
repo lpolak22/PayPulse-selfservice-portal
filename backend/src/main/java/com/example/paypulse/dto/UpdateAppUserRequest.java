@@ -16,7 +16,7 @@ public record UpdateAppUserRequest(
         @Pattern(regexp = ValidationPatterns.NOT_BLANK, message = ValidationPatterns.NOT_BLANK_MESSAGE)
         @Size(max = 254) @Email(regexp = ValidationPatterns.EMAIL) String email,
 
-        @Pattern(regexp = ValidationPatterns.E164_PHONE, message = ValidationPatterns.E164_PHONE_MESSAGE) String phone,
+        @Pattern(regexp = ValidationPatterns.E164_PHONE_OR_EMPTY, message = ValidationPatterns.E164_PHONE_MESSAGE) String phone,
 
         UserRole role,
 

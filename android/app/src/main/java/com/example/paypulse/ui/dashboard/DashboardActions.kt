@@ -9,5 +9,6 @@ class DashboardActions(
     val onRetry: () -> Unit,
     val onRefresh: () -> Unit,
     val onShowAllTransactions: () -> Unit,
+    val onTransactionClick: (Long) -> Unit,
     val charts: DashboardChartCallbacks
 )

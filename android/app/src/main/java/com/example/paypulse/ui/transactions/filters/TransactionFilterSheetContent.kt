@@ -43,11 +43,31 @@ fun TransactionFilterSheetContent(
     onEvent: (FilterSheetEvent) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        FilterSections(
+            draft = draft,
+            onEvent = onEvent,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Button(
+            onClick = { onEvent(FilterSheetEvent.Apply) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .heightIn(min = 48.dp)
+        ) {
+            Text(text = stringResource(R.string.transactions_show_results))
+        }
+    }
+}
+
+@Composable
+private fun FilterSections(draft: FilterDraft, onEvent: (FilterSheetEvent) -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         SheetHeader(onClearAll = { onEvent(FilterSheetEvent.ClearAll) })
@@ -57,9 +77,6 @@ fun TransactionFilterSheetContent(
         OptionSection(R.string.transactions_section_brand, brandOptions, draft.filters, onEvent)
         OptionSection(R.string.transactions_section_channel, channelOptions, draft.filters, onEvent)
         CodeFields(filters = draft.filters, onEvent = onEvent)
-        Button(onClick = { onEvent(FilterSheetEvent.Apply) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(text = stringResource(R.string.transactions_show_results))
-        }
     }
 }
 

@@ -193,6 +193,16 @@ class DashboardDataApiTest extends ApiIntegrationTest {
                 .containsExactlyInAnyOrder("APPROVED", "DECLINED", "CANCELLED");
     }
 
+    @Test
+    void latestTransactionsCarryTheTransactionIdNewestFirst() throws Exception {
+        long older = transactions.add(sale(IN_RANGE, "10.00"));
+        long newer = transactions.add(sale(IN_RANGE.plusSeconds(60), "20.00"));
+
+        assertThat(summary(user, FROM, TO).latestTransactions())
+                .extracting(LatestTransactionResponse::id)
+                .containsExactly(newer, older);
+    }
+
     private void addCountedRowsAcrossTheRange() {
         transactions.add(sale(FROM.atStartOfDay(ZAGREB).toInstant(), "11.11"));
         transactions.add(sale(TO.atTime(23, 59, 59).atZone(ZAGREB).toInstant(), "22.22")

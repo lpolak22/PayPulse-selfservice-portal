@@ -93,6 +93,7 @@ public class JdbcDashboardRepository implements DashboardRepository {
 
     private static LatestTransactionRow toLatestTransactionRow(ResultSet rs) throws SQLException {
         return new LatestTransactionRow(
+                rs.getLong("id_transaction"),
                 rs.getString("card_brand"),
                 rs.getString("masked_pan"),
                 rs.getString("outlet_name"),

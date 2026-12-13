@@ -24,7 +24,8 @@ private fun PreviewScreen(state: UsersListUiState, query: String = "") {
             onQueryChange = {},
             onAddUser = {},
             onUserClick = {},
-            onMenuClick = {}
+            onMenuClick = {},
+            onRetry = {}
         )
     }
 }
@@ -34,6 +35,14 @@ private fun PreviewScreen(state: UsersListUiState, query: String = "") {
 @Composable
 private fun UsersListPreview() {
     PreviewScreen(UsersListUiState(isLoading = false, users = previewUsers, totalCount = previewUsers.size))
+}
+
+@Preview(name = "Own account marked", showBackground = true)
+@Composable
+private fun UsersListOwnAccountPreview() {
+    PreviewScreen(
+        UsersListUiState(isLoading = false, users = previewUsers, totalCount = previewUsers.size, currentUserId = 1)
+    )
 }
 
 @Preview(name = "No search results", showBackground = true)
@@ -46,4 +55,10 @@ private fun UsersListNoResultsPreview() {
 @Composable
 private fun UsersListLoadingPreview() {
     PreviewScreen(UsersListUiState())
+}
+
+@Preview(name = "Error", showBackground = true)
+@Composable
+private fun UsersListErrorPreview() {
+    PreviewScreen(UsersListUiState(isLoading = false, isError = true))
 }

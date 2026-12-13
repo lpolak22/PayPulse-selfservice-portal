@@ -93,7 +93,8 @@ public class AppUserController {
     }
 
     @PatchMapping("/{id}")
-    @Operation(summary = "Update a user", description = "Only the fields present in the body are changed. "
+    @Operation(summary = "Update a user", description = "Only the fields present in the body are changed; "
+            + "an empty phone clears it. "
             + "Setting the status to INACTIVE ends the user's sessions like the deactivate route.")
     @ApiResponse(responseCode = "200", description = "The updated user")
     @ApiResponse(responseCode = "400", description = "VALIDATION_ERROR (see fieldErrors) or BAD_REQUEST",
@@ -102,6 +103,7 @@ public class AppUserController {
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     @ApiResponse(responseCode = "409", description = "USER_EMAIL_EXISTS: the email is already used; "
             + "LAST_ADMIN: the last active admin cannot be deactivated or demoted; "
+            + "SELF_ACTION_NOT_ALLOWED: you cannot deactivate yourself or change your own role; "
             + "CONFLICT: a user who has not completed activation cannot be set ACTIVE",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public AppUserResponse updateUser(@PathVariable Long id, @Valid @RequestBody UpdateAppUserRequest request) {
@@ -126,7 +128,8 @@ public class AppUserController {
     @ApiResponse(responseCode = "200", description = "The deactivated user")
     @ApiResponse(responseCode = "404", description = "NOT_FOUND",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "LAST_ADMIN: the user is the last active admin",
+    @ApiResponse(responseCode = "409", description = "LAST_ADMIN: the user is the last active admin; "
+            + "SELF_ACTION_NOT_ALLOWED: the user is the signed-in admin",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public AppUserResponse deactivateUser(@PathVariable Long id) {
         return appUserService.deactivateUser(id);
@@ -139,7 +142,8 @@ public class AppUserController {
     @ApiResponse(responseCode = "204", description = "User deleted")
     @ApiResponse(responseCode = "404", description = "NOT_FOUND",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "409", description = "LAST_ADMIN: the user is the last active admin",
+    @ApiResponse(responseCode = "409", description = "LAST_ADMIN: the user is the last active admin; "
+            + "SELF_ACTION_NOT_ALLOWED: the user is the signed-in admin",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public void deleteUser(@PathVariable Long id) {
         appUserService.deleteUser(id);

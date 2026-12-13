@@ -3,6 +3,7 @@
     <string name="app_logo_description">Logo aplikacije</string>
     <string name="loading">Učitavanje</string>
     <string name="search_clear">Obriši pretragu</string>
+    <string name="breadcrumb_separator">›</string>
 
     <string name="password_show">Prikaži lozinku</string>
     <string name="password_hide">Sakrij lozinku</string>
@@ -15,6 +16,7 @@
     <string name="password_rule_uppercase">Barem jedno veliko slovo</string>
     <string name="password_rule_lowercase">Barem jedno malo slovo</string>
     <string name="password_rule_digit">Barem jedna znamenka</string>
+    <string name="password_rule_special">Barem jedan poseban znak (npr. ! ? - .)</string>
     <string name="password_rule_met">Ispunjeno</string>
     <string name="password_rule_unmet">Nije ispunjeno</string>
 </resources>

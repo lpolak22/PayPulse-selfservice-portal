@@ -9,19 +9,24 @@ import com.example.paypulse.data.AppContainer
 import com.example.paypulse.domain.user.UserDraft
 import com.example.paypulse.domain.user.UserDraftValidator
 import com.example.paypulse.domain.user.UserField
+import com.example.paypulse.domain.user.UserNotFoundException
 import com.example.paypulse.domain.user.UserRepository
 import com.example.paypulse.domain.user.UserRole
 import com.example.paypulse.domain.user.UserStatus
+import com.example.paypulse.ui.users.loggedInUserId
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class EditUserViewModel(
     private val userId: Long,
-    private val repository: UserRepository
+    private val repository: UserRepository,
+    private val currentUserId: Flow<Long?>
 ) : ViewModel() {
 
     val input = UserFormInput()
@@ -46,6 +51,11 @@ class EditUserViewModel(
         } else {
             _uiState.update { it.copy(dialog = EditUserDialog.DEACTIVATE) }
         }
+    }
+
+    fun onRetry() {
+        _uiState.update { it.copy(isLoading = true, loadFailed = false) }
+        load()
     }
 
     fun onDeleteClick() = _uiState.update { it.copy(dialog = EditUserDialog.DELETE) }
@@ -75,14 +85,23 @@ class EditUserViewModel(
         viewModelScope.launch {
             try {
                 val user = repository.getUser(userId)
+                val isOwnAccount = user.id == currentUserId.first()
                 input.fill(user)
                 _uiState.update {
-                    it.copy(user = user, status = user.status, isLoading = false, form = it.form.copy(role = user.role))
+                    it.copy(
+                        user = user,
+                        status = user.status,
+                        isLoading = false,
+                        isOwnAccount = isOwnAccount,
+                        form = it.form.copy(role = user.role)
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: UserNotFoundException) {
                 _uiState.update { it.copy(isLoading = false) }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, loadFailed = true) }
             }
         }
     }
@@ -121,7 +140,13 @@ class EditUserViewModel(
 
     companion object {
         fun factory(userId: Long): ViewModelProvider.Factory = viewModelFactory {
-            initializer { EditUserViewModel(userId, AppContainer.userRepository) }
+            initializer {
+                EditUserViewModel(
+                    userId,
+                    AppContainer.userRepository,
+                    AppContainer.authRepository.sessionState.loggedInUserId()
+                )
+            }
         }
     }
 }

@@ -16,6 +16,7 @@
 
     <string name="transactions_empty_title">Nema pronađenih transakcija</string>
     <string name="transactions_empty_body">Promijeni filtre ili ih poništi.</string>
+    <string name="transactions_empty_no_filters_body">U zadnjih 7 dana nema transakcija.</string>
     <string name="transactions_clear_filters">Poništi filtre</string>
     <string name="transactions_retry">Pokušaj ponovno</string>
     <string name="transactions_error_network_title">Nema internetske veze</string>
@@ -34,6 +35,7 @@
     <string name="transactions_filter_dates">%1$s – %2$s</string>
     <string name="transactions_filter_auth_code">Autorizacijski kod: %1$s</string>
     <string name="transactions_filter_rrn">RRN: %1$s</string>
+    <string name="transactions_filter_outlet">Prodajno mjesto: %1$s</string>
 
     <string name="transactions_sheet_title">Filtri</string>
     <string name="transactions_clear_all">Poništi sve</string>
@@ -69,4 +71,24 @@
     <string name="transactions_channel_ecom">Internet</string>
     <string name="transactions_channel_moto">MOTO</string>
     <string name="transactions_channel_contactless">Beskontaktno</string>
+
+    <string name="transaction_details_title">Transakcija</string>
+    <string name="transaction_details_back">Natrag na transakcije</string>
+    <string name="transaction_details_date_time">%1$s u %2$s</string>
+    <string name="transaction_details_section_transaction">Transakcija</string>
+    <string name="transaction_details_section_card">Kartica</string>
+    <string name="transaction_details_section_terminal">Terminal</string>
+    <string name="transaction_details_section_outlet">Prodajno mjesto</string>
+    <string name="transaction_details_type">Vrsta</string>
+    <string name="transaction_details_auth_code">Autorizacijski kod</string>
+    <string name="transaction_details_rrn">RRN</string>
+    <string name="transaction_details_sales_channel">Prodajni kanal</string>
+    <string name="transaction_details_acquirer">Prihvatitelj</string>
+    <string name="transaction_details_brand">Brend</string>
+    <string name="transaction_details_card_number">Broj kartice</string>
+    <string name="transaction_details_card_number_description">kartica koja završava na %1$s</string>
+    <string name="transaction_details_open_terminal">Otvori terminal</string>
+    <string name="transaction_details_open_outlet">Otvori prodajno mjesto</string>
+    <string name="transaction_details_not_found_title">Transakcija nije pronađena</string>
+    <string name="transaction_details_not_found_body">Transakcija ne postoji ili ti nije dostupna.</string>
 </resources>

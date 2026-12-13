@@ -28,7 +28,8 @@ private fun PreviewScreen(state: EditUserUiState) {
             onDeleteClick = {},
             onDialogConfirm = {},
             onDialogDismiss = {},
-            onBackClick = {}
+            onBackClick = {},
+            onRetry = {}
         )
     }
 }
@@ -38,6 +39,12 @@ private fun PreviewScreen(state: EditUserUiState) {
 @Composable
 private fun EditUserActivePreview() {
     PreviewScreen(EditUserUiState(user = previewUser, isLoading = false))
+}
+
+@Preview(name = "Own account", showBackground = true)
+@Composable
+private fun EditUserOwnAccountPreview() {
+    PreviewScreen(EditUserUiState(user = previewUser, isLoading = false, isOwnAccount = true))
 }
 
 @Preview(name = "Pending activation", showBackground = true)
@@ -56,4 +63,10 @@ private fun EditUserPendingPreview() {
 @Composable
 private fun EditUserLoadingPreview() {
     PreviewScreen(EditUserUiState())
+}
+
+@Preview(name = "Load error", showBackground = true)
+@Composable
+private fun EditUserLoadErrorPreview() {
+    PreviewScreen(EditUserUiState(isLoading = false, loadFailed = true))
 }

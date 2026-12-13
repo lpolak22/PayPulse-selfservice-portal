@@ -29,7 +29,7 @@ class ActivationViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = StubActivationRepository()
-    private val validPassword = "Lozinka1".padEnd(PasswordPolicy.MIN_LENGTH, 'x')
+    private val validPassword = "Lozinka1!".padEnd(PasswordPolicy.MIN_LENGTH, 'x')
 
     private fun TestScope.openedViewModel(): ActivationViewModel =
         ActivationViewModel(TOKEN, repository).also { advanceUntilIdle() }

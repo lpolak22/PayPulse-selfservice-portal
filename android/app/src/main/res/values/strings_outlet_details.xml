@@ -1,0 +1,31 @@
+<resources>
+    <string name="outlet_details_title">Detalji prodajnog mjesta</string>
+    <string name="outlet_details_back">Natrag</string>
+
+    <string name="outlet_details_section_info">Osnovni podaci</string>
+    <string name="outlet_details_section_contact">Kontakt</string>
+    <string name="outlet_details_section_terminals">Dodijeljeni terminali (%1$s)</string>
+
+    <string name="outlet_details_id_label">ID prodajnog mjesta</string>
+    <string name="outlet_details_merchant_label">Trgovac</string>
+    <string name="outlet_details_address_label">Adresa</string>
+    <string name="outlet_details_city_label">Grad</string>
+    <string name="outlet_details_postal_code_label">Poštanski broj</string>
+    <string name="outlet_details_country_label">Država</string>
+    <string name="outlet_details_phone_label">Telefon</string>
+    <string name="outlet_details_email_label">E-pošta</string>
+    <string name="outlet_details_missing_value">—</string>
+    <string name="outlet_details_missing_value_description">Nije navedeno</string>
+
+    <string name="outlet_details_call">Nazovi</string>
+    <string name="outlet_details_send_email">Pošalji e-poštu</string>
+    <string name="outlet_details_no_contact_app">Na uređaju nema aplikacije koja to može otvoriti.</string>
+
+    <string name="outlet_details_transactions">Transakcije ovog mjesta</string>
+
+    <string name="outlet_details_no_terminals_title">Nema terminala</string>
+    <string name="outlet_details_no_terminals_body">Ovom prodajnom mjestu nije dodijeljen nijedan terminal.</string>
+
+    <string name="outlet_details_not_found_title">Prodajno mjesto nije pronađeno</string>
+    <string name="outlet_details_not_found_body">Prodajno mjesto ne postoji ili ti nije dostupno.</string>
+</resources>

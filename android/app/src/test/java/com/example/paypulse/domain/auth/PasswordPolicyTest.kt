@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PasswordPolicyTest {
 
-    private val validPassword = "Ab1".padEnd(PasswordPolicy.MIN_LENGTH, 'x')
+    private val validPassword = "Ab1!".padEnd(PasswordPolicy.MIN_LENGTH, 'x')
 
     @Test
     fun emptyPassword_meetsNoRule() {
@@ -50,6 +50,29 @@ class PasswordPolicyTest {
     }
 
     @Test
+    fun passwordWithoutSpecialCharacter_failsSpecial() {
+        assertFalse(PasswordPolicy.isMet(PasswordRule.SPECIAL, "Abcdefg1"))
+    }
+
+    @Test
+    fun spaceIsNotASpecialCharacter() {
+        assertFalse(PasswordPolicy.isMet(PasswordRule.SPECIAL, "Abc def1"))
+    }
+
+    @Test
+    fun punctuation_countsAsSpecialCharacter() {
+        assertTrue(PasswordPolicy.isMet(PasswordRule.SPECIAL, "Abc-def1"))
+    }
+
+    @Test
+    fun shortPasswordWithoutDigitOrSpecialCharacter_isWeak() {
+        assertEquals(
+            setOf(PasswordRule.MIN_LENGTH, PasswordRule.DIGIT, PasswordRule.SPECIAL),
+            PasswordPolicy.unmetRules("Sunce")
+        )
+    }
+
+    @Test
     fun croatianLetters_countAsUpperAndLowercase() {
         assertTrue(PasswordPolicy.isMet(PasswordRule.UPPERCASE, "Čabc"))
         assertTrue(PasswordPolicy.isMet(PasswordRule.LOWERCASE, "ABCž"))
@@ -58,7 +81,7 @@ class PasswordPolicyTest {
     @Test
     fun unmetRules_listsOnlyTheFailedRules() {
         val unmet = PasswordPolicy.unmetRules("abc".padEnd(PasswordPolicy.MIN_LENGTH, 'x'))
-        assertEquals(setOf(PasswordRule.UPPERCASE, PasswordRule.DIGIT), unmet)
+        assertEquals(setOf(PasswordRule.UPPERCASE, PasswordRule.DIGIT, PasswordRule.SPECIAL), unmet)
     }
 
     @Test

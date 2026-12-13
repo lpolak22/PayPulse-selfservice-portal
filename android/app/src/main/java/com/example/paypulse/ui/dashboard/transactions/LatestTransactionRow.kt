@@ -1,5 +1,6 @@
 package com.example.paypulse.ui.dashboard.transactions
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,14 +21,17 @@ import com.example.paypulse.ui.dashboard.color
 import com.example.paypulse.ui.dashboard.label
 
 @Composable
-fun LatestTransactionRow(row: LatestTransactionRowModel, modifier: Modifier = Modifier) {
+fun LatestTransactionRow(row: LatestTransactionRowModel, onClick: (Long) -> Unit, modifier: Modifier = Modifier) {
     val brand = stringResource(row.brand.label())
     val status = stringResource(row.status.label())
     val description = rowDescription(row, brand, status)
+    val openDetails = stringResource(R.string.transactions_open_details)
+    val clickModifier = row.id?.let { id -> Modifier.clickable(onClickLabel = openDetails) { onClick(id) } } ?: Modifier
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .then(clickModifier)
             .clearAndSetSemantics { contentDescription = description }
             .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
