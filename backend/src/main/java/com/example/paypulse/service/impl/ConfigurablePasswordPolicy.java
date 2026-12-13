@@ -38,6 +38,13 @@ public class ConfigurablePasswordPolicy implements PasswordPolicy {
         if (properties.requireDigit() && value.chars().noneMatch(Character::isDigit)) {
             violations.add("Password must contain a digit.");
         }
+        if (properties.requireSpecial() && value.chars().noneMatch(ConfigurablePasswordPolicy::isSpecial)) {
+            violations.add("Password must contain a special character.");
+        }
         return violations;
+    }
+
+    private static boolean isSpecial(int codePoint) {
+        return !Character.isLetterOrDigit(codePoint) && !Character.isWhitespace(codePoint);
     }
 }

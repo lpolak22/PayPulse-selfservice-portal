@@ -83,4 +83,5 @@ private fun PasswordRule.label(): String = when (this) {
     PasswordRule.UPPERCASE -> stringResource(R.string.password_rule_uppercase)
     PasswordRule.LOWERCASE -> stringResource(R.string.password_rule_lowercase)
     PasswordRule.DIGIT -> stringResource(R.string.password_rule_digit)
+    PasswordRule.SPECIAL -> stringResource(R.string.password_rule_special)
 }
