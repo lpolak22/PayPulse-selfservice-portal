@@ -83,7 +83,7 @@
     <string name="transaction_details_auth_code">Autorizacijski kod</string>
     <string name="transaction_details_rrn">RRN</string>
     <string name="transaction_details_sales_channel">Prodajni kanal</string>
-    <string name="transaction_details_acquirer">Acquirer</string>
+    <string name="transaction_details_acquirer">Prihvatitelj</string>
     <string name="transaction_details_brand">Brend</string>
     <string name="transaction_details_card_number">Broj kartice</string>
     <string name="transaction_details_card_number_description">kartica koja završava na %1$s</string>
