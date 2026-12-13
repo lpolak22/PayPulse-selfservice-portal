@@ -26,6 +26,7 @@ private val noActions = DashboardActions(
     onRetry = {},
     onRefresh = {},
     onShowAllTransactions = {},
+    onTransactionClick = {},
     charts = DashboardChartCallbacks({}, {}, {})
 )
 

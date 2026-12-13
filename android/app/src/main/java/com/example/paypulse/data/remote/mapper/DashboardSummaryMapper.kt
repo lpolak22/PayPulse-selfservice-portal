@@ -38,6 +38,7 @@ private fun AcquirerTotalDto.toAcquirerTotal(): AcquirerTotal =
     AcquirerTotal(acquirer = acquirer, amount = amount, count = count.toCount())
 
 private fun LatestTransactionDto.toLatestTransaction(): LatestTransaction = LatestTransaction(
+    id = id,
     cardBrand = cardBrandOf(cardBrand),
     maskedPan = maskedPan,
     outletName = outletName,

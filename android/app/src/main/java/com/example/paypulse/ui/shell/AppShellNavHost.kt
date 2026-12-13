@@ -26,18 +26,19 @@ fun AppShellNavHost(
     modifier: Modifier = Modifier
 ) {
     NavHost(navController = navController, startDestination = ShellRoute.Home, modifier = modifier) {
-        composable<ShellRoute.Home> {
+        composable<ShellRoute.Home> { entry ->
             DashboardRoute(
                 firstName = user.firstName,
                 onMenuClick = onMenuClick,
                 onShowAllTransactions = { navController.navigateToTopLevel(ShellRoute.Transactions) },
+                onTransactionClick = { id -> navController.navigateFrom(entry, ShellRoute.TransactionDetails(id)) },
                 scrollState = dashboardScrollState
             )
         }
         merchantsDestinations(navController = navController, onMenuClick = onMenuClick)
         outletDetailsDestination(navController = navController)
         composable<ShellRoute.Terminals> {
-            TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = {})
+            TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = rememberTerminalDetailsNotice())
         }
         transactionDestinations(navController, onMenuClick)
         outletTransactionsDestination(navController, onMenuClick)
@@ -62,8 +63,8 @@ private fun NavGraphBuilder.transactionDestinations(navController: NavHostContro
         TransactionDetailsRoute(
             transactionId = entry.toRoute<ShellRoute.TransactionDetails>().id,
             onBackClick = { navController.popFrom(entry) },
-            onTerminalClick = {},
-            onOutletClick = {}
+            onTerminalClick = rememberTerminalDetailsNotice(),
+            onOutletClick = { id -> navController.navigateFrom(entry, ShellRoute.OutletDetails(id)) }
         )
     }
 }

@@ -26,7 +26,7 @@ internal fun NavGraphBuilder.merchantsDestinations(navController: NavHostControl
                 onBackClick = { navController.navigateUp() },
                 onMerchantsClick = { navController.navigateBackToMerchants() },
                 onOutletClick = { id -> navController.navigateFrom(entry, ShellRoute.OutletDetails(id)) },
-                onTerminalClick = {},
+                onTerminalClick = rememberTerminalDetailsNotice(),
                 onAllOutletsClick = { id, name -> navController.navigate(ShellRoute.MerchantOutlets(id, name)) }
             )
         )

@@ -88,6 +88,7 @@ class ShellNavigationTest {
                 onRetry = {},
                 onRefresh = {},
                 onShowAllTransactions = { navController.navigateToTopLevel(ShellRoute.Transactions) },
+                onTransactionClick = {},
                 charts = DashboardChartCallbacks({}, {}, {})
             ),
             scrollState = dashboardScrollState

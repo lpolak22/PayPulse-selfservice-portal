@@ -16,6 +16,7 @@ fun DashboardRoute(
     firstName: String,
     onMenuClick: () -> Unit,
     onShowAllTransactions: () -> Unit,
+    onTransactionClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     viewModel: DashboardViewModel = viewModel(factory = DashboardViewModel.Factory)
@@ -23,6 +24,7 @@ fun DashboardRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val currentOnMenuClick by rememberUpdatedState(onMenuClick)
     val currentOnShowAll by rememberUpdatedState(onShowAllTransactions)
+    val currentOnTransactionClick by rememberUpdatedState(onTransactionClick)
     val actions = remember(viewModel) {
         DashboardActions(
             onMenuClick = { currentOnMenuClick() },
@@ -30,6 +32,7 @@ fun DashboardRoute(
             onRetry = viewModel::onRetry,
             onRefresh = viewModel::onRefresh,
             onShowAllTransactions = { currentOnShowAll() },
+            onTransactionClick = { id -> currentOnTransactionClick(id) },
             charts = DashboardChartCallbacks(viewModel::onTrendSelected, viewModel::onBrandSelected, viewModel::onAcquirerSelected)
         )
     }

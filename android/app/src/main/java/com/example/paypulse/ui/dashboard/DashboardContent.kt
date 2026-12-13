@@ -44,6 +44,7 @@ private fun SummaryContent(content: DashboardContentState.Content, selection: Da
             transactions = content.summary.latestTransactions,
             today = content.today,
             onShowAll = actions.onShowAllTransactions,
+            onTransactionClick = actions.onTransactionClick,
             modifier = Modifier.padding(top = 12.dp)
         )
     }
