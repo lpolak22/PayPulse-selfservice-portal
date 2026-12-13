@@ -4,5 +4,6 @@ enum class PasswordRule {
     MIN_LENGTH,
     UPPERCASE,
     LOWERCASE,
-    DIGIT
+    DIGIT,
+    SPECIAL
 }

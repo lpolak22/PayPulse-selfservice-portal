@@ -19,7 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 
 private const val TOKEN = "reset-token"
-private const val VALID_PASSWORD = "Novalozinka1"
+private const val VALID_PASSWORD = "Novalozinka1!"
 private const val WEAK_PASSWORD = "lozinka"
 
 @OptIn(ExperimentalCoroutinesApi::class)
