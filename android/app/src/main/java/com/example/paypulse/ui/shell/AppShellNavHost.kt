@@ -26,11 +26,12 @@ fun AppShellNavHost(
     modifier: Modifier = Modifier
 ) {
     NavHost(navController = navController, startDestination = ShellRoute.Home, modifier = modifier) {
-        composable<ShellRoute.Home> {
+        composable<ShellRoute.Home> { entry ->
             DashboardRoute(
                 firstName = user.firstName,
                 onMenuClick = onMenuClick,
                 onShowAllTransactions = { navController.navigateToTopLevel(ShellRoute.Transactions) },
+                onTransactionClick = { id -> navController.navigateFrom(entry, ShellRoute.TransactionDetails(id)) },
                 scrollState = dashboardScrollState
             )
         }

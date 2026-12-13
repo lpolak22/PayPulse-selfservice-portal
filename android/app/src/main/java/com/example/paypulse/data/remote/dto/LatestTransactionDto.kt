@@ -6,6 +6,7 @@ import java.math.BigDecimal
 
 @Serializable
 data class LatestTransactionDto(
+    val id: Long? = null,
     val cardBrand: String? = null,
     val maskedPan: String? = null,
     val outletName: String,

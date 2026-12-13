@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.time.Instant
 
 data class LatestTransaction(
+    val id: Long?,
     val cardBrand: CardBrand,
     val maskedPan: String?,
     val outletName: String,

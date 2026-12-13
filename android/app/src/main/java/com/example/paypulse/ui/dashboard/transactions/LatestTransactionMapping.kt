@@ -11,6 +11,7 @@ import java.time.LocalDate
 private const val VISIBLE_PAN_DIGITS = 4
 
 data class LatestTransactionRowModel(
+    val id: Long?,
     val brand: CardBrand,
     val lastDigits: String?,
     val outletName: String,
@@ -22,6 +23,7 @@ data class LatestTransactionRowModel(
 fun LatestTransaction.toRowModel(today: LocalDate): LatestTransactionRowModel {
     val localTime = transactionAt.atZone(DashboardPeriod.ZONE).toLocalDateTime()
     return LatestTransactionRowModel(
+        id = id,
         brand = cardBrand,
         lastDigits = maskedPan?.takeIf { it.isNotBlank() }?.takeLast(VISIBLE_PAN_DIGITS),
         outletName = outletName,
