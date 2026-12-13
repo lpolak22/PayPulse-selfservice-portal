@@ -63,8 +63,8 @@ private fun NavGraphBuilder.transactionDestinations(navController: NavHostContro
         TransactionDetailsRoute(
             transactionId = entry.toRoute<ShellRoute.TransactionDetails>().id,
             onBackClick = { navController.popFrom(entry) },
-            onTerminalClick = {},
-            onOutletClick = {}
+            onTerminalClick = rememberTerminalDetailsNotice(),
+            onOutletClick = { id -> navController.navigateFrom(entry, ShellRoute.OutletDetails(id)) }
         )
     }
 }
