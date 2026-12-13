@@ -64,7 +64,8 @@ final class DashboardSql {
             + " GROUP BY a.id_acquirer, a.name ORDER BY amount DESC, a.name";
 
     static final String LATEST_TRANSACTIONS = """
-            SELECT t.raw_data ->> 'card_brand' AS card_brand,
+            SELECT t.id_transaction AS id_transaction,
+                   t.raw_data ->> 'card_brand' AS card_brand,
                    t.raw_data ->> 'masked_pan' AS masked_pan,
                    o.name AS outlet_name,
                    t.transaction_at AS transaction_at,

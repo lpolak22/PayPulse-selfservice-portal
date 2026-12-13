@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 public record LatestTransactionRow(
+        long id,
         String cardBrand,
         String maskedPan,
         String outletName,

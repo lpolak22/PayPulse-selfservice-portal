@@ -69,6 +69,7 @@ public class DashboardMapper {
 
     private LatestTransactionResponse toLatestTransaction(LatestTransactionRow row) {
         return new LatestTransactionResponse(
+                row.id(),
                 row.cardBrand(),
                 CardMasking.mask(row.maskedPan()),
                 row.outletName(),
