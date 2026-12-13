@@ -11,7 +11,7 @@
 
 **FOI Varaždin** · *Analiza i razvoj programa (AIR)* · Work-based learning with **7 PAYMENTS d.o.o.**
 
-[Try it](#try-it-in-5-minutes) · [Features](#features) · [Modular reports](#modular-feature-reports-in-pdf-and-csv) · [Architecture](#architecture) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Team](#team)
+[Try it](#try-it-in-5-minutes) · [Daily refresh](#daily-refresh-at-600-for-reviewers) · [Features](#features) · [Modular reports](#modular-feature-reports-in-pdf-and-csv) · [Architecture](#architecture) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Team](#team)
 
 </div>
 
@@ -51,7 +51,20 @@ The backend and the database already run on a public server, so you only need th
 
 > Activation and password reset e-mails are sent from a Gmail address without our own domain, so they often land in **Spam**. Check the Spam folder if an e-mail does not arrive within a minute.
 
-The server contains only generated test data, never real 7Pay data. **The database is reset every morning at 8:00**, so the dashboard always shows recent turnover and all changes from the previous day are gone. The reset takes a few minutes, and during that time the app may not respond.
+The server contains only generated test data, never real 7Pay data.
+
+### Daily refresh at 6:00 (for reviewers)
+
+**Every morning at 6:00 (Croatian time), an automatic job (cronjob) refreshes the test data on the server.** It takes less than ten seconds, and the app keeps working during it.
+
+| What happens at 6:00 | What it means for you |
+|---|---|
+| All test transactions move forward, so the newest one is "now" | The dashboard always has turnover for Today, 7 days and 30 days |
+| Every [test account](#test-accounts) is restored: name, role, status and password | If someone deactivated, deleted, locked or edited an account of your set, it works again the next morning |
+| All test accounts are signed out | Log in again in the morning |
+| Users you created yourself, and everything else, stay as they are | Your own test users and their changes are still there the next day |
+
+Nothing is ever deleted by this job. It does not wipe or re-create the database.
 
 To try the API without the app, open the Swagger UI, call `POST /api/auth/login` with a test account, copy the `accessToken` from the response and paste it into **Authorize**.
 
@@ -63,7 +76,7 @@ There is no public sign-up: every account is created by the team. There are thre
 
 Each organisation sees only its own merchants, outlets, terminals, transactions and users. For example, Zagreb Retail Group and Split Trade Solutions are two separate companies with their own data.
 
-> **The server is shared, like a real portal.** An Admin can edit, deactivate or delete other users of their organisation, including test accounts. To try user management, **create your own user** with your real e-mail: you will get the activation e-mail and can then edit, deactivate and delete that user freely. If an account of your set stops working, write to the team or wait for the reset next morning.
+> **The server is shared, like a real portal.** An Admin can edit, deactivate or delete other users of their organisation, including test accounts. To try user management, **create your own user** with your real e-mail: you will get the activation e-mail and can then edit, deactivate and delete that user freely. If an account of your set stops working, write to the team or wait for the [daily refresh at 6:00](#daily-refresh-at-600-for-reviewers), which restores it.
 
 ### What to look at
 
@@ -291,7 +304,7 @@ cd android
 
 The public server runs the backend from [`backend/Dockerfile`](backend/Dockerfile) on Render, with a PostgreSQL database on Neon. Flyway runs the migrations on every start. The server sends e-mails through the Gmail API over HTTPS (`EMAIL_TRANSPORT=gmail-api`), because the free plan blocks SMTP ports; locally the default SMTP transport is used.
 
-Secrets are set only in the hosting environment variables, never in this repository or in `.env`. The server never uses the 7Pay API key and contains only seed test data. Every morning at 8:00 the team runs `refreshDb` and `seed` against the server database, which restores all test accounts and generates fresh transactions up to the current moment.
+Secrets are set only in the hosting environment variables, never in this repository or in `.env`. The server never uses the 7Pay API key and contains only seed test data. A cronjob on [cron-job.org](https://cron-job.org) runs the [daily refresh](#daily-refresh-at-600-for-reviewers) every morning at 6:00 (Europe/Zagreb). It calls `POST /api/maintenance/seed/refresh` with the header `X-Maintenance-Token`, which must match `SEED_MAINTENANCE_TOKEN` on the server. In one transaction the endpoint moves the seed transactions forward (the same as `shiftSeedDates`) and restores the seed test accounts; users created in the app are not changed. Without the token the endpoint answers 401, and when `SEED_MAINTENANCE_TOKEN` is not set (as locally) it answers 404. A full reset with `refreshDb` and `seed` is done only by hand.
 
 The release APK is built with `.\gradlew.bat assembleRelease` from `android/`. It uses the server address from `paypulse.releaseApiBaseUrl` in `android/gradle.properties`; the signing key is kept outside the repository.
 
