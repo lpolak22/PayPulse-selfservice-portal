@@ -38,7 +38,7 @@ fun AppShellNavHost(
         merchantsDestinations(navController = navController, onMenuClick = onMenuClick)
         outletDetailsDestination(navController = navController)
         composable<ShellRoute.Terminals> {
-            TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = {})
+            TerminalsRoute(onMenuClick = onMenuClick, onTerminalClick = rememberTerminalDetailsNotice())
         }
         transactionDestinations(navController, onMenuClick)
         outletTransactionsDestination(navController, onMenuClick)

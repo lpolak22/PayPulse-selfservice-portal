@@ -15,7 +15,7 @@ internal fun NavGraphBuilder.outletDetailsDestination(navController: NavHostCont
                 onBackClick = { navController.popFrom(entry) },
                 onMerchantsClick = { navController.navigateBackToMerchants() },
                 onMerchantClick = { id -> navController.navigateBackToMerchant(id) },
-                onTerminalClick = {},
+                onTerminalClick = rememberTerminalDetailsNotice(),
                 onTransactionsClick = { id, name ->
                     navController.navigateFrom(entry, ShellRoute.OutletTransactions(outletId = id, outletName = name))
                 }
