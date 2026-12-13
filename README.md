@@ -1,364 +1,284 @@
 <div align="center">
 
-# PayPulse
+# 💳 PayPulse
 
-### 7Pay Merchant Portal: a self-service Android app for merchants
+### 7Pay Merchant Portal: a self-service app for merchants
+
+Manage your team, explore your sale points and POS terminals, and keep track of every card transaction, all in one place.
 
 ![Android](https://img.shields.io/badge/Android-Kotlin%20%C2%B7%20Compose-3DDC84?logo=android&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Backend-Spring%20Boot%204-6DB33F?logo=springboot&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Scrum](https://img.shields.io/badge/Process-Scrum-0052CC?logo=jira&logoColor=white)
 
 **FOI Varaždin** · *Analiza i razvoj programa (AIR)* · Work-based learning with **7 PAYMENTS d.o.o.**
 
-[Try it](#try-it-in-5-minutes) · [Features](#features) · [Modular reports](#modular-feature-reports-in-pdf-and-csv) · [Architecture](#architecture) · [Run it locally](#run-it-locally) · [Documentation](#documentation) · [Team](#team)
+[About](#-about) · [Features](#-features) · [Architecture](#%EF%B8%8F-architecture) · [Getting started](#-getting-started) · [Workflow](#-development-workflow) · [Team](#-team)
 
 </div>
 
 ---
 
-## About
+## 📖 About
 
-**PayPulse** is a merchant portal for business clients of **7Pay**, a Croatian card payment provider. A merchant uses it to:
+**PayPulse** is a merchant portal for business clients (*trgovci*) of **7Pay**, a Croatian card payment provider. Merchants use it to:
 
-- manage who in their company can use the portal,
-- browse their structure: **merchant → outlets → POS terminals**,
-- search and filter **card transactions**,
-- follow turnover on a **dashboard**,
-- generate **reports in PDF and CSV**.
+- manage who in their company can access the portal,
+- see their structure: **merchant → sale points → POS terminals**,
+- browse and filter their **card transactions**,
+- follow turnover on a **dashboard** and download **reports**.
 
-The team works in Scrum. Planning is in **[Jira](https://sreckovici.atlassian.net/jira/software/projects/PULSE/boards/1)** and documentation in **[Confluence](https://sreckovici.atlassian.net/wiki/spaces/7PAY/overview)**.
+The project is built by team **"sreckovici"** using Scrum. Planning lives in **Jira** (project key `PULSE`) and documentation in **Confluence**.
 
----
-
-## Try it in 5 minutes
-
-The backend and the database already run on a public server, so you only need the app.
-
-| | |
-|---|---|
-| Public API | <https://paypulse-api.onrender.com> |
-| Swagger UI | <https://paypulse-api.onrender.com/api/docs> |
-| Health check | <https://paypulse-api.onrender.com/api/health> returns `{"status":"UP"}` |
-
-1. Download **`PayPulse-0.4.apk`** from the [latest release](https://github.com/lpolak22/PayPulse-selfservice-portal/releases/latest).
-2. Install it:
-   - **Android phone** (Android 8 or newer): open the file and allow installing from this source.
-   - **Emulator**: drag the APK onto the running emulator in Android Studio.
-3. Log in with one of the test accounts below.
-
-> The server runs on a free plan. If it was restarted, the first request can take up to a minute. If the first login fails or takes too long, open the health check link in a browser, wait for `{"status":"UP"}`, then log in again.
-
-> Activation and password reset e-mails are sent from a Gmail address without our own domain, so they often land in **Spam**. Check the Spam folder if an e-mail does not arrive within a minute.
-
-The server contains only generated test data, never real 7Pay data. **The database is reset every morning at 8:00**, so the dashboard always shows recent turnover and all changes from the previous day are gone. The reset takes a few minutes, and during that time the app may not respond.
-
-To try the API without the app, open the Swagger UI, call `POST /api/auth/login` with a test account, copy the `accessToken` from the response and paste it into **Authorize**.
-
-### Test accounts
-
-All active test accounts use the same password: the value of `SEED_TEST_PASSWORD` in [`backend/.env.example`](backend/.env.example).
-
-There is no public sign-up: every account is created by the team. There are three sets of test accounts, one per reviewer, so reviewers don't get in each other's way.
-
-**Before you start, write to any member of the team** (contacts are in the project blueprint) and we will assign you a set. Each reviewer uses only their own set. If you also want an account with your own e-mail, for example to try the activation e-mail, tell us in the same message and we will create it.
-
-| Set | Organisation | Admin (full access) | User (read-only) |
-|---|---|---|---|
-| 1 | Zagreb Retail Group | `admin1.zagreb-retail-group@paypulse.test` | `user1.zagreb-retail-group@paypulse.test` |
-| 2 | Split Trade Solutions | `admin1.split-trade-solutions@paypulse.test` | `user1.split-trade-solutions@paypulse.test` |
-| 3 | Zagreb Retail Group | `admin2.zagreb-retail-group@paypulse.test` | `user2.zagreb-retail-group@paypulse.test` |
-
-Sets 1 and 3 belong to the same organisation, so they see the same data and the same list of users. Please don't edit, deactivate or delete the accounts of another set.
-
-| Account | What it shows |
-|---|---|
-| `deactivated.zagreb-retail-group@paypulse.test` | A deactivated account: login is refused |
-| `user3.zagreb-retail-group@paypulse.test` | Use this one to try the lockout: after 5 wrong passwords the account is locked for 15 minutes |
-
-Each organisation sees only its own merchants, outlets, terminals, transactions and users. Zagreb Retail Group and Split Trade Solutions are two separate companies with their own data.
-
-> **The server is shared, like a real portal.** An Admin can edit, deactivate or delete other users of their organisation, including test accounts. To try user management, **create your own user** with your real e-mail: you will get the activation e-mail and can then edit, deactivate and delete that user freely. If an account of your set stops working, write to the team or wait for the reset next morning.
-
-### What to look at
-
-1. **Početna**: turnover for Today, 7 days and 30 days, charts by day, card brand and acquirer, latest transactions.
-2. **Trgovci** → a merchant → **Prodajna mjesta** → an outlet: merchant and outlet details, terminals.
-3. **Terminali**: all terminals with status and type filters.
-4. **Transakcije**: filters (date range, status, type, card brand, sales channel, authorisation code, RRN), sorting, transaction details with a masked card number.
-5. **Izvještaji**: pick a period and a format, preview the PDF or the CSV, save it to Downloads or share it.
-6. **Korisnici** (Admin only): create, edit, deactivate and delete users.
-
-### Known limitations in v0.4
-
-- Terminal details are planned for Sprint 5. Tapping a terminal shows a message that they come in the next version.
-- The side menu items **Info**, **Podrška** and **Postavke** show "Uskoro" (coming soon).
-- The app is in Croatian with a light theme only. English and the dark theme are planned (story PULSE-77).
-- Tests do not run automatically on GitHub yet. The team runs them locally before opening a Pull Request.
+> **Current focus:** the 📱 **Android app**. A web client (React) is planned later.
 
 ---
 
-## Features
+## ✨ Features
 
-| Area | What it does | Sprint |
+| Area | What it does | Status |
 |---|---|---|
-| Authentication | Log in with e-mail and password; tokens stored encrypted on the phone | 1 |
-| First login | A new user sets a password through an activation link | 1 |
-| Login lockout | Shows the attempts left; locks the account for 15 minutes after 5 failed attempts | 2 |
-| Password reset | Reset a forgotten password through an e-mail link | 2 |
-| User management | Admins create, edit, activate, deactivate and delete users; roles Admin and User | 1 |
-| Dashboard | Turnover, number of transactions, average amount, success rate, charts, latest transactions | 2 |
-| Merchants | Search, status filter, merchant details with outlets and terminals | 2–3 |
-| Outlets | Outlets of a merchant with search and filters, outlet details with contact and terminals | 3–4 |
-| Terminals | Terminal list with status and type filters | 3 |
-| Transactions | Filters by date, status, type, card brand, channel, authorisation code and RRN; transaction details; card masking | 2–3 |
-| Reports | Daily, weekly and monthly reports in **PDF** and **CSV**, built by separate modules | 4 |
-| 7Pay data | Import and scheduled sync of merchants, outlets, terminals and transactions from the 7Pay API | 3 |
-| Audit log | Records security-relevant actions on the backend | 4 |
-| Planned (Sprint 5) | Terminal details, light and dark theme switch, Croatian and English, Settings screen | 5 |
+| 🔐 **Authentication** | Log in with e-mail and password, set your own password on first login | ✅ Sprint 1 |
+| ⏳ **Login lockout** | The app shows the attempts left; after 5 failed attempts the account is locked for 15 minutes | ✅ Sprint 2 |
+| 🔁 **Password reset** | Reset a forgotten password through an e-mail link | 🚧 Sprint 2 (backend done, app in progress) |
+| 👥 **User management** | Admins create, edit, activate, deactivate and delete users. Roles: **Admin** (read/write) and **User** (read-only) | ✅ Sprint 1 |
+| 📊 **Dashboard** | Interactive turnover charts by card brand (Visa, Mastercard, Maestro…) and by acquirer | ✅ Sprint 2 |
+| 💸 **Transactions** | Transaction list with advanced filters (date, status, type, card brand, auth code, RRN) | 🚧 Sprint 2 (API and list done, tests in progress) |
+| 🏬 **Merchant hierarchy** | Merchant search and status filter | 🚧 Sprint 2 (backend) |
+| 🏬 **Merchant hierarchy** | Merchant, sale point (outlet) and terminal details and lists | 📋 Sprints 3–5 |
+| 🔄 **7Pay data** | Manual import of merchants, outlets and terminals from the 7Pay API | 🚧 Sprint 2 |
+| 🔄 **7Pay data** | Scheduled sync, including transactions | 📋 Planned |
+| 📄 **Reports** | Daily, weekly and monthly reports with CSV download | 📋 Planned |
+| ⚙️ **Settings** | Light and dark theme, Croatian and English | 📋 Planned |
 
-> There is no public sign-up. An Admin creates each account, and the new user sets their own password through an activation e-mail. A password needs at least 8 characters, with an uppercase letter, a lowercase letter, a digit and a special character.
+> There is **no public sign-up**. An Admin creates each account, and the new user sets their own password through an activation e-mail.
 
 ---
 
-## Modular feature: reports in PDF and CSV
-
-Report generation is built with the **Dependency Inversion Principle**. The report screen depends only on an interface from `:core`; each format is a separate Android module that implements it.
-
-```mermaid
-flowchart LR
-    APP[":app<br/>report screen, ViewModel"] --> CORE
-    PDF[":report-pdf<br/>PdfReportFormat"] --> CORE
-    CSV[":report-csv<br/>CsvReportFormat"] --> CORE
-    FAKE[":report-fake<br/>previews only"] --> CORE
-    CORE[":core<br/>ReportFormat, Report, ReportFilter"]
-```
-
-| Module | Depends on | Contains |
-|---|---|---|
-| `:core` | nothing | `ReportFormat` interface, report models, format discovery (`ReportFormats`) |
-| `:report-pdf` | `:core` | PDF built with Android `PdfDocument`, page preview with `PdfRenderer` |
-| `:report-csv` | `:core` | CSV for Excel with Croatian settings (semicolon, decimal comma, UTF-8 with BOM), table preview |
-| `:report-fake` | `:core` | Sample format for Compose previews; never shown in the app |
-| `:app` | `:core` | Report screen, loading report data page by page from the backend |
-
-Each format module registers itself in `src/main/resources/META-INF/services/com.example.paypulse.core.report.ReportFormat`, and the app finds all formats with `ServiceLoader`. **A new format (for example Excel) is a new module plus one Gradle dependency; the screen code does not change.**
-
-Details: [Modular feature in Confluence](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/34177025).
-
----
-
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 flowchart TD
-    A["Android app<br/>Kotlin · Jetpack Compose"] -->|REST + JSON, JWT| B
-    B["PayPulse backend<br/>Spring Boot"] -->|JDBC| D[("PostgreSQL")]
-    B -->|server-side sync| S["7Pay Merchant API"]
+    A["📱 Android app<br/>Kotlin · Jetpack Compose"] -->|REST + JSON, token auth| B
+    W["🌐 Web app<br/>React (planned)"] -.->|REST + JSON, token auth| B
+    B["⚙️ PayPulse backend<br/>Spring Boot"] -->|JDBC| D[("🐘 PostgreSQL<br/>paypulse_db")]
+    B -->|server-side sync| S["🏦 7Pay Merchant API"]
 ```
 
-The detailed diagram with all layers and modules is in [`docs/architecture.png`](docs/architecture.png) (source: [`docs/architecture.drawio`](docs/architecture.drawio)).
+**Ground rules**
 
-![PayPulse system architecture](docs/architecture.png)
+- 📱 Clients talk **only to our backend**, never to 7Pay directly.
+- 🔑 The 7Pay API key lives **only in backend configuration** (environment variables), never in the app or this repo.
+- 🗄️ The backend keeps a **local copy** of merchants, outlets, terminals and transactions. 7Pay keeps only the last 12 months, so our database is the long-term store.
+- 💳 Card numbers are **only ever stored and shown masked** (e.g. `479852****1409`).
 
-Both parts are layered:
+---
 
-| Part | Layers |
-|---|---|
-| Backend | `controller` (REST, DTOs) → `service` (interface + implementation) → `repository` (Spring Data, JPA Specifications) → PostgreSQL |
-| Android | `ui` (Compose screens) → `ViewModel` (UI state) → `domain` (models, rules) → `data` (repositories, Retrofit API) |
-
-Ground rules:
-
-- The app talks **only to our backend**, never to 7Pay directly.
-- The 7Pay API key lives **only in backend environment variables**, never in the app or in this repository.
-- Every query is limited to the organisation of the logged-in user.
-- Card numbers are stored and shown **masked** only.
+## 🧰 Tech stack
 
 | Part | Technology |
 |---|---|
-| Android | Kotlin, Jetpack Compose, Material 3, MVVM, Retrofit, kotlinx.serialization · minSdk 26, targetSdk 37 |
-| Backend | Java 21, Spring Boot 4 (Web MVC, Data JPA, Security, OAuth2 resource server), Gradle |
-| Database | PostgreSQL, schema created only by Flyway migrations |
-| API docs | Swagger UI at `/api/docs` |
+| 📱 **Android** | Kotlin, Jetpack Compose, Material 3, MVVM · minSdk 26, targetSdk 37 |
+| ⚙️ **Backend** | Java 21, Spring Boot 4 (Web MVC, Data JPA, Security), Gradle |
+| 🐘 **Database** | PostgreSQL, schema created only by **Flyway** migrations (`backend/src/main/resources/db/migration`) |
+| 🔐 **Security** | JWT access tokens (15 min) and rotating refresh tokens; tokens stored encrypted on the phone (Android Keystore) |
+| 📘 **API docs** | OpenAPI / Swagger UI at `/api/docs` |
+| 🛠️ **Tools** | Android Studio, IntelliJ IDEA, pgAdmin, Git + GitHub, Jira, Confluence |
 
-### Repository structure
+---
+
+## 📁 Repository structure
 
 ```text
 PayPulse-selfservice-portal/
-├── android/            Android app (open THIS folder in Android Studio)
-│   ├── app/            screens, ViewModels, data layer
-│   ├── core/           report interface and models
-│   ├── report-pdf/     PDF report module
-│   ├── report-csv/     CSV report module
-│   └── report-fake/    report sample for previews
-├── docs/               architecture diagram (PNG and draw.io source)
-└── backend/            Spring Boot API (open THIS folder in IntelliJ IDEA)
-    ├── .env.example    environment variables (copy to .env)
-    ├── Dockerfile      image used by the public server
-    └── src/main/
-        ├── java/com/example/paypulse/
-        │   ├── controller/  service/  repository/  model/  dto/  mapper/
-        │   ├── security/    JWT and organisation scope
-        │   ├── integration/ 7Pay client, import and sync
-        │   └── seed/        test data generator
-        └── resources/db/migration/   Flyway migrations
+├── android/                     📱 Android app (open THIS folder in Android Studio)
+│   └── app/src/main/java/com/example/paypulse/
+│       ├── data/                repositories, REST client (remote/), encrypted token storage (security/)
+│       ├── domain/              business rules, e.g. password policy
+│       └── ui/
+│           ├── app/, shell/     app start, navigation and the main screen frame
+│           ├── theme/           7Pay colors, typography, shapes
+│           ├── components/      shared buttons, text fields, charts…
+│           ├── auth/            login/, activation/
+│           ├── dashboard/       turnover charts and latest transactions
+│           └── transactions/    transaction list and filters
+│
+├── backend/                     ⚙️ Spring Boot API (open THIS folder in IntelliJ IDEA)
+│   ├── .env.example             list of environment variables (copy to .env)
+│   └── src/main/
+│       ├── java/com/example/paypulse/
+│       │   ├── config/          configuration, dev database reset
+│       │   ├── security/        JWT filter and token handling
+│       │   ├── controller/      REST endpoints under /api/...
+│       │   ├── dto/             request/response records
+│       │   ├── mapper/          entity ↔ DTO
+│       │   ├── model/           JPA entities
+│       │   ├── repository/      Spring Data repositories
+│       │   ├── service/         business logic (interface + impl)
+│       │   ├── integration/     7Pay API client and import
+│       │   └── seed/            test data generator
+│       └── resources/db/migration/   🗄️ Flyway migrations V1, V2… (source of truth for the schema)
+│
+└── README.md
 ```
 
-`android/` and `backend/` are separate Gradle projects. Open each one on its own, not the repository root.
+> `android/` and `backend/` are **separate Gradle projects**. Open each one on its own, not the repository root.
 
 ---
 
-## Run it locally
+## 🚀 Getting started
 
-You need this only if you want to run the backend yourself. The full step-by-step guide for Windows is in [Confluence](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/20643846).
+### 1. Prerequisites
 
-### Prerequisites
+| Tool | Version | Note |
+|---|---|---|
+| ☕ JDK | **21** (Eclipse Temurin) | Exactly 21. The backend toolchain will not run on 25. |
+| 🤖 Android Studio | latest stable | Install SDK **API 37** in SDK Manager |
+| 🐘 PostgreSQL + pgAdmin | 17 or newer | Default port `5432`, user `postgres` |
+| 🧠 IntelliJ IDEA | latest | For the backend (free with a student licence) |
+| 🌿 Git | latest | Set `user.email` to the e-mail on your GitHub account |
 
-| Tool | Version |
-|---|---|
-| JDK | **21** (Eclipse Temurin or Microsoft OpenJDK) |
-| PostgreSQL + pgAdmin | 17 or newer, port `5432` |
-| Android Studio | latest stable, SDK **API 37** |
-| Git | latest |
-| Docker Desktop | optional, only for API tests |
+### 2. Clone
 
-### 1. Clone
+Clone into a short path **without spaces, č/ć/š, or OneDrive** (e.g. `C:\dev`):
 
-Use a short path without spaces, č/ć/š or OneDrive, for example `C:\dev`:
-
-```powershell
+```bash
 git clone https://github.com/lpolak22/PayPulse-selfservice-portal.git
 cd PayPulse-selfservice-portal
+git switch dev
 ```
 
-### 2. Configure
+### 3. Database
 
-1. In pgAdmin, create a database named `paypulse_db`.
-2. In `backend/`, copy `.env.example` to `.env`.
-3. In `.env`, set `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` and a `JWT_SECRET` of at least 32 characters. Keep `SEVENPAY_SYNC_ENABLED=false`.
+1. In **pgAdmin**, right-click your server → **Create → Database** → name it `paypulse_db`.
+2. In `backend/`, copy `.env.example` to `.env` and fill in your values: the PostgreSQL user and password, a `JWT_SECRET` and a `SEED_TEST_PASSWORD`. The Gradle tasks read this file. `.env` is git-ignored, so your secrets never reach the repo.
 
-### 3. Database and backend
+### 4. Backend
 
-From `backend/` (on macOS or Linux use `./gradlew`):
+From the `backend/` folder:
 
-```powershell
-.\gradlew.bat refreshDb
-.\gradlew.bat seed
-.\gradlew.bat bootRun
+```bash
+./gradlew refreshDb     # ⚠️ DROPS the local schema and runs all Flyway migrations again
+./gradlew seed          # fills the database with test users, merchants, terminals and transactions
+./gradlew bootRun       # starts the API on http://localhost:8080 (Flyway applies new migrations on start)
 ```
 
-- `refreshDb` **deletes** the local schema and runs all Flyway migrations.
-- `seed` creates test users in 3 organisations, and merchants, outlets, terminals and 100,000 transactions over the last 13 months for Zagreb Retail Group and Split Trade Solutions. It takes a few minutes.
-- `bootRun` starts the API on port 8080.
+On Windows use `.\gradlew.bat` instead of `./gradlew`.
 
-Check: <http://localhost:8080/api/docs> shows the Swagger UI.
+✅ **Check:** open <http://localhost:8080/api/docs>. You should see the Swagger UI with all endpoints. Active seeded users log in with the `SEED_TEST_PASSWORD` from your `.env`.
 
-Seed data ends at the moment `seed` ran, so after a few days the dashboard for Today and 7 days gets empty. Instead of seeding again, run:
+**Optional: real 7Pay data.** With `SEVENPAY_KEY`, `SEVENPAY_ORGANISATION` and `SEVENPAY_MERCHANT_OIBS` set in `.env`, `./gradlew sevenPayImport` imports merchants, outlets and terminals from the 7Pay UAT API. It can be run again at any time; it updates existing rows and creates no duplicates.
 
-```powershell
-.\gradlew.bat shiftSeedDates
-```
+### 5. Android app
 
-It moves all seed transactions forward so the newest one is now. Transactions imported from 7Pay are not changed. Locally, e-mails are sent over SMTP with the settings from `.env`.
+1. Android Studio → **Open** → select the `android/` folder.
+2. Wait for **Gradle sync** to finish.
+3. Pick an emulator and press ▶ **Run**.
 
-### 4. Android app
-
-1. Android Studio → **Open** → the `android/` folder, and wait for Gradle sync.
-2. Start an emulator and press **Run**.
-
-The debug app uses `http://10.0.2.2:8080`, which is your computer as seen from the emulator. To use another backend, add `paypulse.apiBaseUrl=https://...` to `android/local.properties`.
-
-### Tests
-
-```powershell
-cd backend
-.\gradlew.bat unitTest
-.\gradlew.bat apiTest
-```
-
-`apiTest` starts PostgreSQL in Docker. Without Docker, create a `paypulse_test` database and set `PAYPULSE_TEST_DB_URL` in `.env`.
-
-```powershell
-cd android
-.\gradlew.bat testDebugUnitTest
-.\gradlew.bat connectedDebugAndroidTest
-```
-
-`connectedDebugAndroidTest` needs a running emulator.
-
-### Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `password authentication failed for user "postgres"` | Check `SPRING_DATASOURCE_PASSWORD` in `backend/.env`, then run `.\gradlew.bat --stop` |
-| Gradle complains about the Java version | Set Gradle JVM to JDK 21 in the IDE settings |
-| The dashboard is empty | Data stops at the moment `seed` ran. Run `.\gradlew.bat shiftSeedDates` |
-| `UnknownHostException` when starting the backend | The PowerShell window still has old `SPRING_DATASOURCE_*` variables. Open a new window |
-| The activation or reset e-mail does not arrive | Check the Spam folder and the SMTP settings in `backend/.env` |
-| The seed log says "transactions already exist" | The database already has other transactions. Run `refreshDb` before `seed` |
-| The app cannot reach the backend | Check that `bootRun` is running and that the emulator uses `10.0.2.2` |
-| Android Studio shows no `app` run configuration | You opened the repository root. Open `android/` |
+> 💡 From the Android **emulator**, your computer's backend is at **`http://10.0.2.2:8080`**, not `localhost`.
 
 ---
 
-## Deployment
+## 🔄 Development workflow
 
-The public server runs the backend from [`backend/Dockerfile`](backend/Dockerfile) on Render, with a PostgreSQL database on Neon. Flyway runs the migrations on every start. The server sends e-mails through the Gmail API over HTTPS (`EMAIL_TRANSPORT=gmail-api`), because the free plan blocks SMTP ports; locally the default SMTP transport is used.
+### Branches
 
-Secrets are set only in the hosting environment variables, never in this repository or in `.env`. The server never uses the 7Pay API key and contains only seed test data. Every morning at 8:00 the team runs `refreshDb` and `seed` against the server database, which restores all test accounts and generates fresh transactions up to the current moment.
-
-The release APK is built with `.\gradlew.bat assembleRelease` from `android/`. It uses the server address from `paypulse.releaseApiBaseUrl` in `android/gradle.properties`; the signing key is kept outside the repository.
-
----
-
-## Development workflow
+```mermaid
+gitGraph
+    commit id: "init"
+    branch dev
+    checkout dev
+    commit id: "setup"
+    branch PULSE-39-login-ui
+    checkout PULSE-39-login-ui
+    commit id: "PULSE-39 strings"
+    commit id: "PULSE-39 screen"
+    checkout dev
+    merge PULSE-39-login-ui id: "PR #1"
+    checkout main
+    merge dev id: "MVP release"
+```
 
 | Branch | Purpose |
 |---|---|
-| `main` | Stable version, updated at milestones through a Pull Request from `dev` |
-| `dev` | Integration branch; finished work is merged here through Pull Requests |
-| `PULSE-<N>-short-name` | One branch per Jira task, created from `dev` |
+| `main` | Stable, presentable version. Updated only at milestones (e.g. MVP presentation). |
+| `dev` | Integration branch. All finished work is merged here through Pull Requests. |
+| `PULSE-<N>-short-name` | One branch per Jira task, created from an up-to-date `dev`. |
 
-Every commit starts with the Jira key and an area tag, so Jira links it to the task:
+🚫 Never commit directly to `main`.
+
+### Commits
+
+Every commit starts with the **Jira key**, so Jira links it automatically to the task:
 
 ```text
-PULSE-62 [BE] Add outlet details endpoint
+PULSE-<N> [AREA] Short description in imperative mood
 ```
 
-Tags: `[AND]` Android, `[BE]` backend, `[DB]` database, `[DOC]` documentation.
-
-Every Pull Request goes into `dev` and needs at least one approving review. A task is done when it meets its Acceptance Criteria and the [Definition of Done](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/4653057).
-
-This repository is public. Never commit passwords, API keys, tokens, `.env`, `local.properties` or the 7Pay API specification.
-
----
-
-## Documentation
-
-| What | Where |
+| Tag | Area |
 |---|---|
-| Sprints, backlog, tasks | [Jira](https://sreckovici.atlassian.net/jira/software/projects/PULSE/boards/1) |
-| Requirements | [WBL Application definition](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/3866635), [User stories](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/17039362) |
-| Screen sketches | [Screen sketches (High-fidelity)](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/17104897) |
-| Architecture and diagrams | [System Requirements and Architecture](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/20774914), [Data model](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/10715153) |
-| Sprint reviews, meetings, daily scrums | [Sprint catalogue](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/16252936) |
-| Development environment | [Setup guide](https://sreckovici.atlassian.net/wiki/spaces/7PAY/pages/20643846) |
+| `[AND]` | Android |
+| `[BE]` | Backend |
+| `[WEB]` | Web |
+| `[DB]` | Database |
+| `[DOC]` | Documentation |
+
+**Example:** `PULSE-39 [AND] Add login screen layout`
+
+### Pull Requests
+
+1. Push your branch and open a PR **into `dev`**. Start the title with the Jira key.
+2. At least **one teammate** reviews and approves it.
+3. Keep PRs small: one task or subtask each.
+
+### ✅ Definition of Done (short version)
+
+- [ ] All Acceptance Criteria of the task are met
+- [ ] Branch named after the task key, merged into `dev` through an approved PR
+- [ ] Unit tests for new logic, all tests pass
+- [ ] Builds with no new warnings
+- [ ] No method longer than 30 lines
+- [ ] UI matches the sketch attached to the Acceptance Criteria
+- [ ] Jira task moved to **Done**
+
+The full Definition of Done is in Confluence.
 
 ---
 
-## Team
+## 🔒 Security and confidentiality
 
-**Team Srećkovići**: Ana Bilić · Marija Bilić · Ennio David Komljenović · Jan Pobi · Lucija Polak (team lead)
+This repository is **public**. Never commit:
+
+- 🔑 passwords, API keys, tokens or other secrets,
+- 📄 the 7Pay API specification (it is under NDA),
+- ⚙️ `local.properties`, `application-local.properties`, `.idea/` or build output.
+
+Secrets go into **environment variables** or git-ignored local files.
+
+---
+
+## 🧯 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `password authentication failed for user "postgres"` | Check `SPRING_DATASOURCE_PASSWORD`, restart the IDE, then run `./gradlew --stop` and try again. |
+| Gradle complains about the Java version | Set **Gradle JVM** and **Project SDK** to JDK 21 in the IDE settings. |
+| The app can't reach the backend from the emulator | Use `http://10.0.2.2:8080`, not `localhost`. |
+| Android Studio shows no `app` run configuration | You opened the repository root. Open the `android/` folder instead. |
+
+---
+
+## 👥 Team
+
+**Team "sreckovici"**: Ana Bilić · Marija Bilić · Ennio David Komljenović · Jan Pobi · Lucija Polak (team lead)
 
 **Company mentors (7Pay):** Kristijan Matanović · Goran Matanović
-
-Problems with access or setup: write to the team or join one of our consultation slots listed in the project blueprint.
 
 ---
 
 <div align="center">
 
-FOI Varaždin · 2026
+Made at **FOI Varaždin** · 2026
 
 </div>
