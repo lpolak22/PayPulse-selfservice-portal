@@ -7,7 +7,7 @@ import com.example.paypulse.R
 import com.example.paypulse.domain.auth.PasswordPolicy
 import com.example.paypulse.ui.theme.PayPulseTheme
 
-private const val VALID_PASSWORD = "Lozinka1"
+private const val VALID_PASSWORD = "Lozinka1!"
 private const val WEAK_PASSWORD = "loz"
 
 private val formState = ActivationUiState(page = ActivationPage.Form)
